@@ -1,840 +1,1141 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
-
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>返家的果｜社區水果團購</title>
-    <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
-    <style>
-        :root {
-            --bg-cream: #faf6f0;
-            --card-bg: #ffffff;
-            --green-dark: #2d5a27;
-            --green-mid: #3f7a37;
-            --green-soft: #eef5ec;
-            --orange-warm: #e67e22;
-            --orange-hover: #d35400;
-            --text-main: #2c2a27;
-            --text-muted: #6e685f;
-            --border-light: #e7dfd3;
-            --error-bg: #fdecea;
-            --error-text: #b71c1c;
-            --shadow-card: 0 4px 16px rgba(45, 90, 39, 0.08);
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>返家的果｜社區水果團購</title>
 
-        * {
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-        }
+  <!-- Google Fonts: Zen Maru Gothic + Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet" />
 
-        body {
-            margin: 0;
-            padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
-            background-color: var(--bg-cream);
-            color: var(--text-main);
-            font-size: 16px;
-            line-height: 1.5;
-        }
+  <!-- Tailwind CSS (CDN) -->
+  <script src="https://cdn.tailwindcss.com"></script>
 
-        /* 手機優先置中容器，最大寬度 480px */
-        .container {
-            width: 100%;
-            max-width: 480px;
-            margin: 0 auto;
-            padding: 16px 14px 40px;
-        }
+  <!-- LINE LIFF SDK -->
+  <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <!-- QR Code 產生套件 (qrcodejs) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
-        /* 頁首看板 */
-        .hero {
-            background: linear-gradient(135deg, var(--green-dark) 0%, var(--green-mid) 100%);
-            color: #ffffff;
-            border-radius: 20px;
-            padding: 22px 20px;
-            margin-bottom: 16px;
-            box-shadow: var(--shadow-card);
-            text-align: center;
-        }
+  <style>
+    :root {
+      --text-main: #533D36;
+      --border-line: #8C736B;
+      --bg-blush: #FCE8EC;
+      --bg-peach: #FDF0F0;
+      --accent-yellow: #F7CE5B;
+      --accent-pink: #E05A80;
+      --accent-orange: #F08A4B;
+      --accent-berry: #E56B6F;
+      --accent-leaf: #7A9E62;
+      --accent-chalk: #4F6B5D;
+    }
 
-        .hero-badge {
-            display: inline-block;
-            background: rgba(255, 255, 255, 0.18);
-            padding: 4px 12px;
-            border-radius: 999px;
-            font-size: 13px;
-            font-weight: 600;
-            margin-bottom: 8px;
-            letter-spacing: 0.5px;
-        }
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
 
-        .hero h1 {
-            margin: 0 0 6px;
-            font-size: 26px;
-            font-weight: 800;
-            letter-spacing: 1px;
-        }
+    body {
+      background-color: var(--bg-peach);
+      color: var(--text-main);
+      font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
+      letter-spacing: 0.02em;
+    }
 
-        .hero p {
-            margin: 0;
-            font-size: 15px;
-            opacity: 0.92;
-        }
+    h1, h2, h3 {
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: var(--text-main);
+    }
 
-        /* 通用卡片樣式 */
-        .card {
-            background: var(--card-bg);
-            border-radius: 18px;
-            padding: 18px 16px;
-            margin-bottom: 16px;
-            box-shadow: var(--shadow-card);
-            border: 1px solid var(--border-light);
-        }
+    .safe-bottom {
+      padding-bottom: calc(86px + env(safe-area-inset-bottom));
+    }
 
-        .section-title {
-            margin: 0 0 14px;
-            font-size: 18px;
-            font-weight: 700;
-            color: var(--green-dark);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
+    .nav-safe-bottom {
+      padding-bottom: env(safe-area-inset-bottom);
+    }
 
-        /* 水果商品列表 */
-        .product-list {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
+    /* 22px 白色細格紋背景 */
+    .storybook-grid {
+      background-color: var(--bg-blush);
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.85) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.85) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
 
-        .product-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            padding: 14px 12px;
-            background: #fdfbf8;
-            border: 1px solid var(--border-light);
-            border-radius: 14px;
-            transition: border-color 0.2s, background-color 0.2s;
-        }
+    /* 手作感細線邊框與極淡平貼陰影 */
+    .hand-card {
+      border: 1.5px solid var(--border-line);
+      box-shadow: 0 2px 0 rgba(140, 115, 107, 0.14);
+    }
 
-        .product-item.active {
-            border-color: var(--green-mid);
-            background: var(--green-soft);
-        }
+    .hand-dashed {
+      border: 1.5px dashed var(--border-line);
+    }
 
-        .product-info {
-            flex: 1;
-            min-width: 0;
-        }
+    /* 柔和可愛互動回饋 */
+    .storybook-interactive {
+      transition: transform 0.25s ease, background-color 0.25s ease;
+    }
 
-        .product-name {
-            font-size: 17px;
-            font-weight: 700;
-            color: var(--text-main);
-            margin-bottom: 2px;
-        }
+    .storybook-interactive:hover:not(:disabled) {
+      transform: scale(1.03);
+    }
 
-        .product-spec {
-            font-size: 13px;
-            color: var(--text-muted);
-            margin-bottom: 4px;
-        }
+    .storybook-interactive:active:not(:disabled) {
+      transform: scale(0.97);
+    }
 
-        .product-price {
-            font-size: 16px;
-            font-weight: 700;
-            color: var(--orange-hover);
-        }
+    /* 紙張顆粒紋理疊層（不阻擋點擊） */
+    .paper-grain {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.03;
+      pointer-events: none;
+      z-index: 60;
+    }
 
-        /* 數量加減控制（大按鈕適合單手點擊） */
-        .qty-control {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-shrink: 0;
-        }
+    .storybook-input {
+      background-color: #FFFFFF;
+      border: 1.5px solid var(--border-line);
+      color: var(--text-main);
+    }
 
-        .qty-btn {
-            width: 44px;
-            height: 44px;
-            border-radius: 12px;
-            border: 1.5px solid var(--border-light);
-            background: #ffffff;
-            color: var(--green-dark);
-            font-size: 22px;
-            font-weight: 700;
-            line-height: 1;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: transform 0.1s, background-color 0.15s, border-color 0.15s;
-            user-select: none;
-        }
+    .storybook-input:focus {
+      outline: none;
+      border-color: var(--accent-pink);
+    }
 
-        .qty-btn:active {
-            transform: scale(0.94);
-        }
-
-        .qty-btn.plus {
-            background: var(--green-dark);
-            border-color: var(--green-dark);
-            color: #ffffff;
-        }
-
-        .qty-btn:disabled {
-            opacity: 0.38;
-            cursor: not-allowed;
-        }
-
-        .qty-value {
-            min-width: 28px;
-            text-align: center;
-            font-size: 18px;
-            font-weight: 700;
-            color: var(--text-main);
-        }
-
-        /* 總金額列 */
-        .total-bar {
-            margin-top: 16px;
-            padding-top: 14px;
-            border-top: 1.5px dashed var(--border-light);
-            display: flex;
-            justify-content: space-between;
-            align-items: baseline;
-        }
-
-        .total-label {
-            font-size: 16px;
-            font-weight: 600;
-            color: var(--text-muted);
-        }
-
-        .total-amount {
-            font-size: 24px;
-            font-weight: 800;
-            color: var(--orange-hover);
-        }
-
-        /* 訂購人表單 */
-        .form-group {
-            margin-bottom: 14px;
-        }
-
-        .form-group:last-child {
-            margin-bottom: 0;
-        }
-
-        .form-label {
-            display: block;
-            font-size: 15px;
-            font-weight: 700;
-            margin-bottom: 6px;
-            color: var(--text-main);
-        }
-
-        .required-tag {
-            color: var(--orange-hover);
-            font-size: 13px;
-            margin-left: 4px;
-        }
-
-        .form-input,
-        .form-textarea {
-            width: 100%;
-            padding: 13px 14px;
-            font-size: 16px;
-            font-family: inherit;
-            color: var(--text-main);
-            background: #fdfbf8;
-            border: 1.5px solid var(--border-light);
-            border-radius: 12px;
-            outline: none;
-            transition: border-color 0.2s, background-color 0.2s;
-        }
-
-        .form-input:focus,
-        .form-textarea:focus {
-            border-color: var(--green-dark);
-            background: #ffffff;
-        }
-
-        .form-textarea {
-            min-height: 82px;
-            resize: vertical;
-        }
-
-        /* 錯誤提示訊息 */
-        .error-box {
-            display: none;
-            background: var(--error-bg);
-            color: var(--error-text);
-            border: 1px solid #f5c2c0;
-            border-radius: 12px;
-            padding: 12px 14px;
-            margin-bottom: 14px;
-            font-size: 15px;
-            font-weight: 600;
-        }
-
-        .error-box.show {
-            display: block;
-        }
-
-        /* 送出大按鈕 */
-        .submit-btn {
-            width: 100%;
-            min-height: 54px;
-            padding: 14px 20px;
-            border: none;
-            border-radius: 16px;
-            background: var(--orange-warm);
-            color: #ffffff;
-            font-size: 18px;
-            font-weight: 800;
-            letter-spacing: 0.5px;
-            cursor: pointer;
-            box-shadow: 0 4px 12px rgba(230, 126, 34, 0.3);
-            transition: background-color 0.2s, transform 0.1s;
-        }
-
-        .submit-btn:active {
-            transform: scale(0.98);
-        }
-
-        .submit-btn:hover {
-            background: var(--orange-hover);
-        }
-
-        .submit-btn:disabled {
-            background: #c5bdb2;
-            box-shadow: none;
-            cursor: not-allowed;
-        }
-
-        .mock-hint {
-            text-align: center;
-            font-size: 13px;
-            color: var(--text-muted);
-            margin-top: 10px;
-        }
-
-        /* 下單成功摘要畫面 */
-        .success-view {
-            display: none;
-        }
-
-        .success-view.show {
-            display: block;
-        }
-
-        .success-header {
-            text-align: center;
-            padding: 10px 0 18px;
-            border-bottom: 1.5px dashed var(--border-light);
-            margin-bottom: 16px;
-        }
-
-        .success-icon {
-            width: 60px;
-            height: 60px;
-            margin: 0 auto 12px;
-            border-radius: 50%;
-            background: var(--green-soft);
-            color: var(--green-dark);
-            font-size: 32px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .success-title {
-            margin: 0 0 6px;
-            font-size: 22px;
-            font-weight: 800;
-            color: var(--green-dark);
-        }
-
-        .success-subtitle {
-            margin: 0;
-            font-size: 15px;
-            color: var(--text-muted);
-        }
-
-        .summary-list {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            margin-bottom: 20px;
-        }
-
-        .summary-row {
-            display: flex;
-            justify-content: space-between;
-            gap: 12px;
-            font-size: 15px;
-        }
-
-        .summary-key {
-            color: var(--text-muted);
-            flex-shrink: 0;
-        }
-
-        .summary-val {
-            font-weight: 600;
-            color: var(--text-main);
-            text-align: right;
-            word-break: break-word;
-        }
-
-        .reset-btn {
-            width: 100%;
-            min-height: 50px;
-            border: 2px solid var(--green-dark);
-            background: #ffffff;
-            color: var(--green-dark);
-            border-radius: 14px;
-            font-size: 16px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .reset-btn:active {
-            background: var(--green-soft);
-        }
-
-        .close-liff-btn {
-            width: 100%;
-            min-height: 50px;
-            margin-top: 10px;
-            border: none;
-            background: var(--green-dark);
-            color: #ffffff;
-            border-radius: 14px;
-            font-size: 16px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .close-liff-btn:active {
-            background: var(--green-mid);
-        }
-    </style>
+    .storybook-input::placeholder {
+      color: #A8948D;
+    }
+  </style>
 </head>
+<body class="min-h-screen safe-bottom">
 
-<body>
-    <main class="container">
-        <!-- 頁首 -->
-        <header class="hero">
-            <div class="hero-badge">產地直送・鄰里團購</div>
-            <h1>返家的果</h1>
-            <p>新鮮採收，點擊「＋」選擇數量即可下單</p>
-        </header>
+  <!-- 紙張顆粒紋理 (inline SVG feTurbulence) -->
+  <svg class="paper-grain" aria-hidden="true">
+    <filter id="paperNoise">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch" />
+    </filter>
+    <rect width="100%" height="100%" filter="url(#paperNoise)" />
+  </svg>
 
-        <!-- 訂購表單區 -->
-        <div id="orderSection">
-            <!-- 水果商品區 -->
-            <section class="card" aria-labelledby="productsHeading">
-                <h2 id="productsHeading" class="section-title">🍎 本週鮮果清單</h2>
-                <div id="productList" class="product-list"></div>
-                <div class="total-bar">
-                    <span class="total-label">總金額</span>
-                    <span id="totalDisplay" class="total-amount">$0 元</span>
-                </div>
-            </section>
+  <!-- 頂部品牌標題列 -->
+  <header class="sticky top-0 z-30 backdrop-blur-sm" style="background-color: rgba(252, 232, 236, 0.94); border-bottom: 1.5px solid var(--border-line);">
+    <div class="max-w-md mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <span class="w-10 h-10 rounded-2xl flex items-center justify-center text-2xl hand-card" style="background-color: var(--accent-yellow);">🍊</span>
+        <div>
+          <h1 class="text-xl leading-tight">返家的果</h1>
+          <p class="text-xs font-medium" style="color: var(--border-line);">產地直送・社區鄰里繪本小舖</p>
+        </div>
+      </div>
+      <span id="mockBadge" class="hidden px-2.5 py-1 rounded-full text-xs font-medium" style="background-color: var(--bg-peach); color: var(--accent-pink); border: 1px solid var(--accent-pink);">
+        模擬預覽中
+      </span>
+    </div>
+  </header>
 
-            <!-- 訂購人資料表單 -->
-            <section class="card" aria-labelledby="formHeading">
-                <h2 id="formHeading" class="section-title">📝 訂購人資料</h2>
-                <form id="orderForm" novalidate>
-                    <div class="form-group">
-                        <label for="customerName" class="form-label">
-                            姓名<span class="required-tag">（必填）</span>
-                        </label>
-                        <input id="customerName" type="text" class="form-input" placeholder="請輸入您的姓名，例如：王小明"
-                            autocomplete="name" required />
-                    </div>
+  <main class="max-w-md mx-auto px-4 pt-4">
 
-                    <div class="form-group">
-                        <label for="customerPhone" class="form-label">
-                            電話<span class="required-tag">（必填）</span>
-                        </label>
-                        <input id="customerPhone" type="tel" inputmode="tel" class="form-input"
-                            placeholder="請輸入聯絡電話，例如：0912345678" autocomplete="tel" required />
-                    </div>
+    <!-- 首次綁定歡迎提示卡片 -->
+    <div id="welcomeBanner" class="hidden mb-4 p-4 rounded-2xl hand-card" style="background-color: var(--bg-blush);">
+      <div class="flex items-start gap-3">
+        <span class="text-2xl leading-none">🎉</span>
+        <div class="flex-1">
+          <p id="welcomeText" class="text-base font-semibold" style="color: var(--accent-pink);"></p>
+          <p class="text-sm mt-0.5" style="color: var(--text-main);">系統已為您完成社區綁定，下次開啟即可直接選購鮮果！</p>
+        </div>
+        <button type="button" onclick="document.getElementById('welcomeBanner').classList.add('hidden')" class="font-semibold text-lg px-1" style="color: var(--border-line);" aria-label="關閉歡迎提示">✕</button>
+      </div>
+    </div>
 
-                    <div class="form-group">
-                        <label for="customerNote" class="form-label">備註（選填）</label>
-                        <textarea id="customerNote" class="form-textarea" placeholder="例如：週末取貨、請先電聯等"></textarea>
-                    </div>
-                </form>
-            </section>
+    <!-- 載入中畫面 -->
+    <section id="loadingView" class="py-16 text-center">
+      <div class="inline-block w-11 h-11 rounded-full border-4 animate-spin mb-3" style="border-color: var(--accent-yellow); border-top-color: var(--accent-leaf);"></div>
+      <p class="text-lg font-medium" style="color: var(--border-line);">正在為您準備新鮮水果清單...</p>
+    </section>
 
-            <!-- 錯誤提示區 -->
-            <div id="errorBox" class="error-box" role="alert"></div>
+    <!-- 尚未綁定社區：單一通關碼輸入畫面（不暴露其他社區名單） -->
+    <section id="passcodeView" class="hidden">
+      <div class="rounded-3xl p-6 hand-card storybook-grid">
+        <div class="w-16 h-16 mx-auto mb-4 rounded-full flex items-center justify-center text-3xl hand-card" style="background-color: var(--accent-yellow);">🏡</div>
+        <h2 class="text-2xl text-center mb-2">歡迎來到《返家的果》</h2>
+        <p class="text-base text-center mb-6" style="color: var(--border-line);">請輸入您社區專屬的「團購通關碼」，即可查看本週水果與取貨資訊。</p>
 
-            <!-- 送出按鈕 -->
-            <button id="submitBtn" type="button" class="submit-btn">
-                送出訂單（總計 $0 元）
-            </button>
-            <div id="mockHint" class="mock-hint"></div>
+        <div class="space-y-4">
+          <div>
+            <label for="passcodeInput" class="block text-base font-medium mb-2">社區通關碼</label>
+            <input
+              id="passcodeInput"
+              type="text"
+              placeholder="請輸入通關碼（例如：SUN888）"
+              class="w-full px-4 py-4 text-lg font-medium tracking-wider rounded-2xl storybook-input"
+            />
+          </div>
+          <div id="passcodeError" class="hidden p-3 rounded-xl text-base font-medium" style="background-color: #FFF5F5; border: 1.5px solid var(--accent-berry); color: var(--accent-berry);"></div>
+          <button
+            id="bindPasscodeBtn"
+            type="button"
+            class="w-full py-4 rounded-2xl text-white text-xl font-semibold hand-card storybook-interactive"
+            style="background-color: var(--accent-leaf);"
+          >
+            確認進入社區團購
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 已綁定後的主內容區（依底部 2 頁籤切換） -->
+    <div id="mainContent" class="hidden">
+
+      <!-- ===================================== -->
+      <!-- 頁籤 1：本期團購 -->
+      <!-- ===================================== -->
+      <section id="tabShop" class="space-y-4">
+        <!-- 社區公告與結單時間欄（22px 白色細格紋背景） -->
+        <div class="rounded-3xl p-4 hand-card storybook-grid">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-medium mb-1" style="background-color: #FFFFFF; border: 1px solid var(--border-line); color: var(--accent-chalk);">目前團購社區</span>
+              <h2 id="communityNameDisplay" class="text-2xl"></h2>
+            </div>
+            <span id="communityStatusBadge" class="px-3 py-1 rounded-full text-sm font-semibold shrink-0"></span>
+          </div>
+          <!-- 手繪波浪分隔線 -->
+          <svg class="w-full h-3 my-2" viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0,6 Q15,1 30,6 T60,6 T90,6 T120,6 T150,6 T180,6 T210,6 T240,6 T270,6 T300,6" fill="none" stroke="#8C736B" stroke-width="1.2" stroke-linecap="round" />
+          </svg>
+          <div class="flex items-center gap-1.5 text-sm font-medium" style="color: var(--accent-chalk);">
+            <span>⏰ 專屬結單時間：</span>
+            <span id="communityDeadlineDisplay" class="font-semibold"></span>
+          </div>
         </div>
 
-        <!-- 下單成功摘要畫面 -->
-        <section id="successView" class="card success-view" aria-live="polite">
-            <div class="success-header">
-                <div class="success-icon">✓</div>
-                <h2 id="successTitle" class="success-title">下單成功</h2>
-                <p class="success-subtitle">感謝您的訂購，團主確認後會與您聯繫！</p>
+        <!-- 結單鎖定提示 -->
+        <div id="expiredAlert" class="hidden p-4 rounded-2xl text-base font-semibold text-center hand-card" style="background-color: #FFF5F5; border-color: var(--accent-berry); color: var(--accent-berry);">
+          🔒 本社區本檔期已結單，目前已暫停收單，敬請期待下一期開團！
+        </div>
+
+        <!-- 訂購表單區（送出成功後隱藏） -->
+        <div id="orderFormContainer" class="space-y-4">
+          <!-- 上架水果列表 -->
+          <div class="rounded-3xl p-4 hand-card" style="background-color: var(--bg-peach);">
+            <h3 class="text-lg mb-3 flex items-center gap-2">
+              <span>🍎</span><span>本週上架鮮果</span>
+            </h3>
+            <div id="productList" class="space-y-3"></div>
+            <!-- 訂單總金額區（22px 白色細格紋背景） -->
+            <div class="mt-4 p-3.5 rounded-2xl hand-dashed storybook-grid flex items-baseline justify-between">
+              <span class="text-base font-medium" style="color: var(--text-main);">訂單總金額</span>
+              <span id="totalAmountDisplay" class="text-3xl font-bold" style="color: var(--accent-pink);">$0 元</span>
             </div>
-            <div id="summaryList" class="summary-list"></div>
-            <button id="resetBtn" type="button" class="reset-btn">再訂一筆</button>
-            <button id="closeLiffBtn" type="button" class="close-liff-btn" style="display: none;">返回聊天室</button>
-        </section>
-    </main>
+          </div>
 
-    <script>
-        // ==========================================
-        // 1. 串接設定與模式切換
-        // ==========================================
-        const LIFF_ID = 'https://liff.line.me/2013253055-hcGXv4Hn';
-        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyZHna7rAz0VkP9K_9Ie8uaiQq9v6Q4my-PS-FhZcW3tCNfdLCuAVeMYiqY-BCSv7mRxw/exec'; // 之後填入 Google Apps Script 部署網址
-        const USE_MOCK = false; // 測試時為 true，正式上線改為 false
+          <!-- 訂購人資料表單 -->
+          <div class="rounded-3xl p-4 hand-card space-y-4" style="background-color: var(--bg-blush);">
+            <h3 class="text-lg flex items-center gap-2">
+              <span>📝</span><span>訂購人資料</span>
+            </h3>
+            <div>
+              <label for="orderName" class="block text-base font-medium mb-1.5">姓名 <span class="text-sm" style="color: var(--accent-pink);">（必填）</span></label>
+              <input id="orderName" type="text" placeholder="請輸入取貨人姓名" class="w-full px-4 py-3.5 text-lg rounded-2xl storybook-input" />
+            </div>
+            <div>
+              <label for="orderPhone" class="block text-base font-medium mb-1.5">聯絡電話 <span class="text-sm" style="color: var(--accent-pink);">（必填）</span></label>
+              <input id="orderPhone" type="tel" inputmode="tel" placeholder="例如：0912345678" class="w-full px-4 py-3.5 text-lg rounded-2xl storybook-input" />
+            </div>
+            <div>
+              <label for="orderNote" class="block text-base font-medium mb-1.5">備註 <span class="text-sm" style="color: var(--border-line);">（選填）</span></label>
+              <textarea id="orderNote" rows="2" placeholder="例如：請先電聯、週末取貨" class="w-full px-4 py-3 text-base rounded-2xl storybook-input"></textarea>
+            </div>
+          </div>
 
-        // ==========================================
-        // 2. 水果商品清單（可在此自由修改品項、規格與價格）
-        // ==========================================
-        const PRODUCTS = [
-            {
-                id: 'mango',
-                name: '愛文芒果',
-                spec: '1 盒 / 3 斤',
-                price: 350
-            },
-            {
-                id: 'grape',
-                name: '巨峰葡萄',
-                spec: '1 盒 / 2 斤',
-                price: 280
-            },
-            {
-                id: 'lychee',
-                name: '玉荷包荔枝',
-                spec: '1 袋 / 2 斤',
-                price: 220
-            }
-        ];
+          <!-- 錯誤提示 -->
+          <div id="orderErrorBox" class="hidden p-4 rounded-2xl text-base font-medium" style="background-color: #FFF5F5; border: 1.5px solid var(--accent-berry); color: var(--accent-berry);"></div>
 
-        // 紀錄各商品選購數量
-        const quantities = {};
-        PRODUCTS.forEach((p) => {
-            quantities[p.id] = 0;
+          <!-- 送出訂單按鈕（暖黃主行動按鈕） -->
+          <button
+            id="submitOrderBtn"
+            type="button"
+            class="w-full py-4 px-5 rounded-2xl text-xl font-semibold hand-card storybook-interactive disabled:opacity-50 disabled:cursor-not-allowed"
+            style="background-color: var(--accent-yellow); color: var(--text-main);"
+          >
+            送出訂單（總計 $0 元）
+          </button>
+        </div>
+
+        <!-- 下單成功畫面：放大總金額、匯款資訊與一鍵複製帳號 -->
+        <div id="orderSuccessCard" class="hidden rounded-3xl p-6 hand-card space-y-5" style="background-color: var(--bg-peach);">
+          <div class="text-center">
+            <div class="w-16 h-16 mx-auto mb-3 rounded-full flex items-center justify-center text-3xl font-bold hand-card text-white" style="background-color: var(--accent-leaf);">✓</div>
+            <h3 class="text-2xl" style="color: var(--accent-chalk);">訂單已成功送出！</h3>
+            <p id="successOrderId" class="text-sm font-medium mt-1" style="color: var(--border-line);"></p>
+          </div>
+
+          <div class="rounded-2xl p-4 hand-dashed storybook-grid text-center">
+            <p class="text-sm font-medium" style="color: var(--border-line);">本次應付總金額</p>
+            <p id="successTotalAmount" class="text-4xl font-bold mt-1" style="color: var(--accent-pink);"></p>
+          </div>
+
+          <div class="rounded-2xl p-4 space-y-2 text-base hand-card" style="background-color: #FFFFFF;">
+            <p class="font-semibold text-lg">💳 匯款帳號資訊</p>
+            <p><span style="color: var(--border-line);">銀行：</span><span id="bankNameDisplay" class="font-semibold"></span></p>
+            <p><span style="color: var(--border-line);">戶名：</span><span id="bankAccountNameDisplay" class="font-semibold"></span></p>
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <p class="font-mono text-lg font-bold" style="color: var(--accent-chalk);" id="bankAccountNumberDisplay"></p>
+              <button
+                id="copyBankBtn"
+                type="button"
+                class="px-4 py-2.5 rounded-xl text-white text-sm font-semibold shrink-0 hand-card storybook-interactive"
+                style="background-color: var(--accent-leaf);"
+              >
+                一鍵複製帳號
+              </button>
+            </div>
+            <p id="copyToast" class="hidden text-sm font-medium" style="color: var(--accent-leaf);">✓ 已複製帳號！匯款後請至「我的訂單」填寫後五碼</p>
+          </div>
+
+          <div class="space-y-2.5">
+            <button
+              id="goMyOrdersBtn"
+              type="button"
+              class="w-full py-4 rounded-2xl text-lg font-semibold hand-card storybook-interactive"
+              style="background-color: var(--accent-yellow); color: var(--text-main);"
+            >
+              前往「我的訂單」填寫後五碼
+            </button>
+            <button
+              id="orderAgainBtn"
+              type="button"
+              class="w-full py-3.5 rounded-2xl text-base font-semibold hand-card storybook-interactive"
+              style="background-color: #FFFFFF; color: var(--text-main);"
+            >
+              再訂一筆
+            </button>
+            <button
+              id="closeLiffSuccessBtn"
+              type="button"
+              class="hidden w-full py-3.5 rounded-2xl text-white text-base font-semibold hand-card storybook-interactive"
+              style="background-color: var(--accent-chalk);"
+            >
+              返回 LINE 聊天室
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- 頁籤 2：我的訂單 -->
+      <!-- ===================================== -->
+      <section id="tabOrders" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl">📋 我的團購訂單</h2>
+          <button id="refreshOrdersBtn" type="button" class="px-3.5 py-2 rounded-xl text-sm font-semibold hand-card storybook-interactive" style="background-color: var(--accent-yellow); color: var(--text-main);">
+            ↻ 重新整理
+          </button>
+        </div>
+        <div id="myOrdersList" class="space-y-4"></div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- 底部固定導覽列（2 個頁籤，各佔 50% 寬度） -->
+  <nav id="bottomNav" class="hidden fixed bottom-0 left-0 right-0 z-40 nav-safe-bottom" style="background-color: var(--bg-blush); border-top: 1.5px solid var(--border-line);">
+    <div class="max-w-md mx-auto grid grid-cols-2">
+      <button type="button" data-tab="shop" class="nav-btn py-3 flex flex-col items-center justify-center gap-0.5 storybook-interactive">
+        <span class="text-2xl leading-none">🛒</span>
+        <span class="text-sm">本期團購</span>
+      </button>
+      <button type="button" data-tab="orders" class="nav-btn py-3 flex flex-col items-center justify-center gap-0.5 storybook-interactive">
+        <span class="text-2xl leading-none">📦</span>
+        <span class="text-sm">我的訂單</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    // ==========================================
+    // 1. 頂部設定區（嚴禁在此存放 Token、試算表 ID 或工作人員密碼）
+    // ==========================================
+    const SCRIPT_URL = 'https://docs.google.com/spreadsheets/d/1SVv_kfdmkS3rcz2S9gCD2QXIpdxmx46YcRQQReHKIbM/edit?usp=sharing';
+    const LIFF_ID = '2013455267-RcML7gya';
+    const USE_MOCK = false; // 瀏覽器預覽時為 true，正式上線改為 false
+
+    // ==========================================
+    // 2. 全域狀態
+    // ==========================================
+    const state = {
+      userId: '',
+      displayName: '',
+      community: null,
+      products: [],
+      bankInfo: null,
+      quantities: {},
+      orders: [],
+      activeTab: 'shop',
+      isLiffClient: false
+    };
+
+    // Mock 測試用資料（僅於 USE_MOCK === true 時啟用）
+    const MOCK_DB = {
+      community: {
+        communityCode: 'C01',
+        communityName: '陽光花園社區',
+        deadline: '2026/12/31 23:59',
+        status: '開團中',
+        pickupLocation: '社區大廳管理室旁（週六 14:00-17:00）',
+        isExpired: false
+      },
+      products: [
+        {
+          id: 'P001',
+          name: '愛文芒果',
+          spec: '1 盒 / 3 斤',
+          price: 350,
+          imageUrl: 'https://images.unsplash.com/photo-1553279768-865429fa0078?auto=format&fit=crop&w=600&q=80'
+        },
+        {
+          id: 'P002',
+          name: '巨峰葡萄',
+          spec: '1 盒 / 2 斤',
+          price: 280,
+          imageUrl: 'https://images.unsplash.com/photo-1537640538966-79f369143f8f?auto=format&fit=crop&w=600&q=80'
+        },
+        {
+          id: 'P003',
+          name: '玉荷包荔枝',
+          spec: '1 袋 / 2 斤',
+          price: 220,
+          imageUrl: ''
+        }
+      ],
+      bankInfo: {
+        bankName: '範例銀行（代碼 822）',
+        accountName: '返家的果工作室',
+        accountNumber: '1234-5678-9012'
+      },
+      orders: [
+        {
+          orderId: 'ORD-20261227-001',
+          timestamp: '2026/12/27 18:30:00',
+          communityName: '陽光花園社區',
+          name: '測試鄰居',
+          phone: '0912345678',
+          items: '愛文芒果 x 2',
+          totalAmount: 700,
+          note: '週六下午取貨',
+          lastFive: '54321',
+          paymentStatus: '已付款',
+          pickupStatus: '未取貨'
+        }
+      ]
+    };
+
+    // ==========================================
+    // 3. 初始化流程（LIFF + 後端 init）
+    // ==========================================
+    async function bootstrap() {
+      if (USE_MOCK) {
+        document.getElementById('mockBadge').classList.remove('hidden');
+      }
+
+      // 1. 取得 LINE Profile（非 LINE 環境或模擬模式則使用瀏覽器暫存 ID）
+      await initLiffProfile();
+
+      // 2. 讀取網址參數 ?c=社區代碼
+      const urlParams = new URLSearchParams(window.location.search);
+      const communityCode = (urlParams.get('c') || '').trim();
+
+      // 3. 呼叫後端 action=init
+      try {
+        const res = await apiGet('init', {
+          userId: state.userId,
+          displayName: state.displayName,
+          communityCode: communityCode
         });
 
-        // DOM 元素參考
-        const productListEl = document.getElementById('productList');
-        const totalDisplayEl = document.getElementById('totalDisplay');
-        const submitBtnEl = document.getElementById('submitBtn');
-        const mockHintEl = document.getElementById('mockHint');
-        const errorBoxEl = document.getElementById('errorBox');
-        const orderSectionEl = document.getElementById('orderSection');
-        const successViewEl = document.getElementById('successView');
-        const successTitleEl = document.getElementById('successTitle');
-        const summaryListEl = document.getElementById('summaryList');
-        const resetBtnEl = document.getElementById('resetBtn');
-        const closeLiffBtnEl = document.getElementById('closeLiffBtn');
-
-        let isLiffReady = false;
-        let lineUserId = '';
-
-        const nameInputEl = document.getElementById('customerName');
-        const phoneInputEl = document.getElementById('customerPhone');
-        const noteInputEl = document.getElementById('customerNote');
-
-        // 初始化顯示模擬模式提示
-        if (USE_MOCK) {
-            mockHintEl.textContent = '目前為模擬測試模式，不會寫入正式試算表';
+        if (!res.success) {
+          throw new Error(res.message || '初始化失敗');
         }
 
-        /**
-         * 渲染水果商品卡片
-         */
-        function renderProducts() {
-            productListEl.innerHTML = '';
+        state.products = res.products || [];
+        state.bankInfo = res.bankInfo || {};
+        state.community = res.community || null;
 
-            PRODUCTS.forEach((product) => {
-                const qty = quantities[product.id];
-                const itemEl = document.createElement('div');
-                itemEl.className = 'product-item' + (qty > 0 ? ' active' : '');
+        state.products.forEach((p) => {
+          state.quantities[p.id] = 0;
+        });
 
-                itemEl.innerHTML = `
-          <div class="product-info">
-            <div class="product-name">${escapeHtml(product.name)}</div>
-            <div class="product-spec">${escapeHtml(product.spec)}</div>
-            <div class="product-price">$${product.price} 元</div>
-          </div>
-          <div class="qty-control">
-            <button
-              type="button"
-              class="qty-btn minus"
-              aria-label="減少 ${escapeHtml(product.name)} 數量"
-              data-id="${escapeHtml(product.id)}"
-              data-delta="-1"
-              ${qty === 0 ? 'disabled' : ''}
-            >−</button>
-            <span class="qty-value" aria-live="polite">${qty}</span>
-            <button
-              type="button"
-              class="qty-btn plus"
-              aria-label="增加 ${escapeHtml(product.name)} 數量"
-              data-id="${escapeHtml(product.id)}"
-              data-delta="1"
-            >＋</button>
+        if (state.displayName && !document.getElementById('orderName').value.trim()) {
+          document.getElementById('orderName').value = state.displayName;
+        }
+
+        document.getElementById('loadingView').classList.add('hidden');
+
+        if (state.community) {
+          if (res.isNewBind) {
+            showWelcomeBanner(state.community.communityName);
+          }
+          enterMainApp();
+        } else {
+          // 未綁定且無網址參數：顯示單一通關碼輸入框
+          document.getElementById('passcodeView').classList.remove('hidden');
+        }
+      } catch (err) {
+        document.getElementById('loadingView').innerHTML = `
+          <div class="rounded-3xl p-6 hand-card font-semibold" style="background-color: #FFF5F5; border-color: var(--accent-berry); color: var(--accent-berry);">
+            載入失敗：${escapeHtml(err.message)}
           </div>
         `;
+      }
+    }
 
-                productListEl.appendChild(itemEl);
-            });
+    async function initLiffProfile() {
+      const canInitLiff = typeof liff !== 'undefined' && LIFF_ID && LIFF_ID.indexOf('請貼上') === -1;
 
-            updateTotal();
+      if (canInitLiff) {
+        try {
+          const normalizedId = LIFF_ID.replace(/^https?:\/\/liff\.line\.me\//, '').split(/[/?#]/)[0];
+          await liff.init({ liffId: normalizedId });
+          state.isLiffClient = liff.isInClient();
+
+          if (liff.isLoggedIn()) {
+            const profile = await liff.getProfile();
+            state.userId = profile.userId || '';
+            state.displayName = profile.displayName || '';
+            return;
+          }
+        } catch (err) {
+          console.warn('LIFF 初始化略過（將改用一般瀏覽器模式）：', err);
+        }
+      }
+
+      // 非 LINE 環境或瀏覽器預覽：使用 localStorage 產生穩定的測試 userId
+      let browserUid = localStorage.getItem('fruit_browser_uid');
+      if (!browserUid) {
+        browserUid = 'WEB-' + Math.random().toString(36).slice(2, 10);
+        localStorage.setItem('fruit_browser_uid', browserUid);
+      }
+      state.userId = browserUid;
+      state.displayName = USE_MOCK ? '預覽鄰居' : '';
+    }
+
+    function showWelcomeBanner(communityName) {
+      const banner = document.getElementById('welcomeBanner');
+      document.getElementById('welcomeText').textContent = `歡迎 ${communityName} 的鄰居加入《返家的果》！`;
+      banner.classList.remove('hidden');
+    }
+
+    function enterMainApp() {
+      document.getElementById('passcodeView').classList.add('hidden');
+      document.getElementById('mainContent').classList.remove('hidden');
+      document.getElementById('bottomNav').classList.remove('hidden');
+
+      renderCommunityHeader();
+      renderProducts();
+      switchTab('shop');
+    }
+
+    // ==========================================
+    // 4. API 呼叫層（支援真實 Apps Script 與 USE_MOCK）
+    // ==========================================
+    async function apiGet(action, params) {
+      if (USE_MOCK) {
+        return handleMockGet(action, params);
+      }
+      if (!SCRIPT_URL || SCRIPT_URL.indexOf('請貼上') !== -1) {
+        throw new Error('尚未設定 SCRIPT_URL');
+      }
+      const query = new URLSearchParams(Object.assign({ action: action }, params || {}));
+      const resp = await fetch(`${SCRIPT_URL}?${query.toString()}`);
+      return await resp.json();
+    }
+
+    async function apiPost(action, bodyData) {
+      if (USE_MOCK) {
+        return handleMockPost(action, bodyData);
+      }
+      if (!SCRIPT_URL || SCRIPT_URL.indexOf('請貼上') !== -1) {
+        throw new Error('尚未設定 SCRIPT_URL');
+      }
+      const resp = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(Object.assign({ action: action }, bodyData || {}))
+      });
+      return await resp.json();
+    }
+
+    async function handleMockGet(action, params) {
+      await new Promise((r) => setTimeout(r, 250));
+      if (action === 'init') {
+        const savedCode = localStorage.getItem('mock_bound_code');
+        const hasParam = Boolean(params.communityCode);
+        const isBound = hasParam || Boolean(savedCode);
+        if (hasParam) {
+          localStorage.setItem('mock_bound_code', params.communityCode);
+        }
+        return {
+          success: true,
+          isBound: isBound,
+          isNewBind: hasParam && !savedCode,
+          community: isBound ? MOCK_DB.community : null,
+          products: MOCK_DB.products,
+          bankInfo: MOCK_DB.bankInfo
+        };
+      }
+      if (action === 'myOrders') {
+        return { success: true, orders: MOCK_DB.orders.slice() };
+      }
+      return { success: false, message: 'Mock 不支援此 GET action' };
+    }
+
+    async function handleMockPost(action, data) {
+      await new Promise((r) => setTimeout(r, 350));
+      if (action === 'bindByPasscode') {
+        if (String(data.passcode || '').trim() !== 'SUN888') {
+          return { success: false, message: '通關碼錯誤（模擬模式請輸入 SUN888）' };
+        }
+        localStorage.setItem('mock_bound_code', 'C01');
+        return { success: true, isNewBind: true, community: MOCK_DB.community };
+      }
+      if (action === 'createOrder') {
+        const orderId = 'ORD-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + String(MOCK_DB.orders.length + 1).padStart(3, '0');
+        MOCK_DB.orders.unshift({
+          orderId: orderId,
+          timestamp: new Date().toLocaleString('zh-TW', { hour12: false }),
+          communityName: MOCK_DB.community.communityName,
+          name: data.name,
+          phone: data.phone,
+          items: data.items,
+          totalAmount: data.totalAmount,
+          note: data.note,
+          lastFive: '',
+          paymentStatus: '未付款',
+          pickupStatus: '未取貨'
+        });
+        console.log('[模擬模式] createOrder payload:', data);
+        return {
+          success: true,
+          orderId: orderId,
+          totalAmount: data.totalAmount,
+          bankInfo: MOCK_DB.bankInfo
+        };
+      }
+      if (action === 'updateLastFive') {
+        const target = MOCK_DB.orders.find((o) => o.orderId === data.orderId);
+        if (target) {
+          target.lastFive = data.lastFive;
+        }
+        return { success: true, message: '帳號後五碼已更新完成' };
+      }
+      return { success: false, message: 'Mock 不支援此 POST action' };
+    }
+
+    // ==========================================
+    // 5. 頁籤 1：本期團購渲染與下單
+    // ==========================================
+    function renderCommunityHeader() {
+      const c = state.community;
+      document.getElementById('communityNameDisplay').textContent = c.communityName;
+      document.getElementById('communityDeadlineDisplay').textContent = c.deadline || '依團主公告';
+
+      const badge = document.getElementById('communityStatusBadge');
+      const expiredAlert = document.getElementById('expiredAlert');
+      const submitBtn = document.getElementById('submitOrderBtn');
+
+      if (c.isExpired) {
+        badge.textContent = '已結單';
+        badge.style.backgroundColor = 'var(--accent-berry)';
+        badge.style.color = '#FFFFFF';
+        badge.style.border = '1px solid var(--border-line)';
+        expiredAlert.classList.remove('hidden');
+        submitBtn.disabled = true;
+        submitBtn.textContent = '本社區本檔期已結單';
+      } else {
+        badge.textContent = '開團中';
+        badge.style.backgroundColor = 'var(--accent-yellow)';
+        badge.style.color = 'var(--text-main)';
+        badge.style.border = '1px solid var(--border-line)';
+        expiredAlert.classList.add('hidden');
+        submitBtn.disabled = false;
+        updateTotalDisplay();
+      }
+    }
+
+    function renderProducts() {
+      const listEl = document.getElementById('productList');
+      listEl.innerHTML = '';
+
+      if (state.products.length === 0) {
+        listEl.innerHTML = '<p class="text-center py-6 font-medium" style="color: var(--border-line);">目前尚無上架商品</p>';
+        return;
+      }
+
+      const isLocked = state.community && state.community.isExpired;
+
+      state.products.forEach((p) => {
+        const qty = state.quantities[p.id] || 0;
+        const card = document.createElement('div');
+        card.className = 'flex items-center gap-3 p-3 rounded-2xl hand-card storybook-interactive';
+        card.style.backgroundColor = qty > 0 ? '#FFFFFF' : 'var(--bg-blush)';
+        if (qty > 0) {
+          card.style.borderColor = 'var(--accent-leaf)';
         }
 
-        /**
-         * 計算並更新總金額與送出按鈕文字
-         */
-        function calculateTotal() {
-            return PRODUCTS.reduce((sum, product) => {
-                return sum + product.price * quantities[product.id];
-            }, 0);
-        }
+        const thumbHtml = p.imageUrl
+          ? `<img src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.name)}" class="w-16 h-16 rounded-xl object-cover shrink-0" style="border: 1px solid var(--border-line);" />`
+          : `<div class="w-16 h-16 rounded-xl flex items-center justify-center text-2xl shrink-0" style="background-color: var(--accent-yellow); border: 1px solid var(--border-line);">🍑</div>`;
 
-        function updateTotal() {
-            const total = calculateTotal();
-            totalDisplayEl.textContent = `$${total} 元`;
-            submitBtnEl.textContent = `送出訂單（總計 $${total} 元）`;
-        }
-
-        /**
-         * 顯示 / 隱藏錯誤訊息
-         */
-        function showError(message) {
-            errorBoxEl.textContent = message;
-            errorBoxEl.classList.add('show');
-        }
-
-        function clearError() {
-            errorBoxEl.textContent = '';
-            errorBoxEl.classList.remove('show');
-        }
-
-        /**
-         * 組合訂購明細字串（例如：愛文芒果 x 2, 巨峰葡萄 x 1）
-         */
-        function buildOrderItemsText() {
-            return PRODUCTS
-                .filter((p) => quantities[p.id] > 0)
-                .map((p) => `${p.name} x ${quantities[p.id]}`)
-                .join(', ');
-        }
-
-        /**
-         * 初始化 LINE LIFF（若在一般瀏覽器環境則靜默略過，不影響手動填寫）
-         */
-        async function initLiff() {
-            if (typeof liff === 'undefined') {
-                return;
-            }
-
-            try {
-                // 相容完整 liff.line.me 網址或純 LIFF ID 格式
-                const normalizedLiffId = LIFF_ID.replace(/^https?:\/\/liff\.line\.me\//, '').split(/[/?#]/)[0];
-                await liff.init({ liffId: normalizedLiffId });
-                isLiffReady = true;
-
-                if (liff.isInClient() && liff.isLoggedIn()) {
-                    const profile = await liff.getProfile();
-                    if (profile) {
-                        if (profile.userId) {
-                            lineUserId = profile.userId;
-                        }
-                        if (profile.displayName && !nameInputEl.value.trim()) {
-                            nameInputEl.value = profile.displayName;
-                        }
-                    }
-                }
-            } catch (err) {
-                // 非 LINE 環境或測試時若初始化失敗，不阻斷使用者手動操作
-                console.warn('LIFF 初始化略過：', err);
-            }
-        }
-
-        /**
-         * 顯示下單成功摘要畫面
-         */
-        function showSuccessView(payload, isMock) {
-            successTitleEl.textContent = isMock ? '下單成功（模擬模式）' : '下單成功';
-
-            const rows = [
-                { key: '訂購人', val: payload.name },
-                { key: '聯絡電話', val: payload.phone },
-                { key: '訂購明細', val: payload.items },
-                { key: '總金額', val: `$${payload.totalAmount} 元` },
-                { key: '備註', val: payload.note || '無' }
-            ];
-
-            summaryListEl.innerHTML = rows
-                .map((row) => `
-          <div class="summary-row">
-            <span class="summary-key">${escapeHtml(row.key)}</span>
-            <span class="summary-val">${escapeHtml(row.val)}</span>
+        card.innerHTML = `
+          ${thumbHtml}
+          <div class="flex-1 min-w-0">
+            <div class="text-lg font-semibold truncate">${escapeHtml(p.name)}</div>
+            <div class="text-sm" style="color: var(--border-line);">${escapeHtml(p.spec)}</div>
+            <div class="text-lg font-bold mt-0.5" style="color: var(--accent-pink);">$${p.price} 元</div>
           </div>
-        `)
-                .join('');
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" data-id="${escapeHtml(p.id)}" data-delta="-1"
+              class="qty-btn w-11 h-11 rounded-xl text-2xl font-bold flex items-center justify-center storybook-interactive disabled:opacity-35"
+              style="background-color: #FFFFFF; border: 1.5px solid var(--border-line); color: var(--text-main);"
+              ${qty === 0 || isLocked ? 'disabled' : ''}>−</button>
+            <span class="w-7 text-center text-xl font-bold">${qty}</span>
+            <button type="button" data-id="${escapeHtml(p.id)}" data-delta="1"
+              class="qty-btn w-11 h-11 rounded-xl text-white text-2xl font-bold flex items-center justify-center storybook-interactive disabled:opacity-35"
+              style="background-color: var(--accent-leaf); border: 1.5px solid var(--border-line);"
+              ${isLocked ? 'disabled' : ''}>＋</button>
+          </div>
+        `;
+        listEl.appendChild(card);
+      });
 
-            // 若於 LINE App 內開啟，顯示「返回聊天室」按鈕
-            if (isLiffReady && typeof liff !== 'undefined' && liff.isInClient()) {
-                closeLiffBtnEl.style.display = 'block';
-            } else {
-                closeLiffBtnEl.style.display = 'none';
-            }
+      updateTotalDisplay();
+    }
 
-            orderSectionEl.style.display = 'none';
-            successViewEl.classList.add('show');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+    function calculateTotal() {
+      return state.products.reduce((sum, p) => sum + p.price * (state.quantities[p.id] || 0), 0);
+    }
+
+    function updateTotalDisplay() {
+      const total = calculateTotal();
+      document.getElementById('totalAmountDisplay').textContent = `$${total} 元`;
+      if (!(state.community && state.community.isExpired)) {
+        document.getElementById('submitOrderBtn').textContent = `送出訂單（總計 $${total} 元）`;
+      }
+    }
+
+    // ==========================================
+    // 6. 頁籤 2：我的訂單（後五碼回填 + 對帳中 + QR Code）
+    // ==========================================
+    async function loadMyOrders() {
+      const listEl = document.getElementById('myOrdersList');
+      listEl.innerHTML = '<p class="text-center py-8 font-medium" style="color: var(--border-line);">載入訂單中...</p>';
+
+      try {
+        const res = await apiGet('myOrders', { userId: state.userId });
+        if (!res.success) {
+          throw new Error(res.message || '無法取得訂單');
+        }
+        state.orders = res.orders || [];
+        renderMyOrders();
+      } catch (err) {
+        listEl.innerHTML = `<div class="p-4 rounded-2xl hand-card font-medium" style="background-color: #FFF5F5; border-color: var(--accent-berry); color: var(--accent-berry);">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    function renderMyOrders() {
+      const listEl = document.getElementById('myOrdersList');
+      if (state.orders.length === 0) {
+        listEl.innerHTML = `
+          <div class="rounded-3xl p-8 text-center hand-card" style="background-color: var(--bg-blush);">
+            <p class="text-3xl mb-2">🍊</p>
+            <p class="text-lg font-medium" style="color: var(--border-line);">目前還沒有訂單紀錄</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = '';
+
+      state.orders.forEach((order, idx) => {
+        const isPaid = order.paymentStatus === '已付款';
+        const isPickedUp = order.pickupStatus === '已取貨';
+        const hasLastFive = Boolean(String(order.lastFive || '').trim());
+
+        let statusBadge;
+        if (isPaid) {
+          statusBadge = '<span class="px-3 py-1 rounded-full text-sm font-semibold text-white" style="background-color: var(--accent-leaf);">已付款</span>';
+        } else if (hasLastFive) {
+          statusBadge = '<span class="px-3 py-1 rounded-full text-sm font-semibold text-white" style="background-color: var(--accent-orange);">對帳中</span>';
+        } else {
+          statusBadge = '<span class="px-3 py-1 rounded-full text-sm font-semibold" style="background-color: var(--accent-yellow); color: var(--text-main); border: 1px solid var(--border-line);">未付款</span>';
         }
 
-        /**
-         * 簡單的 HTML 跳脫，避免 XSS
-         */
-        function escapeHtml(str) {
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
+        const pickupBadge = isPickedUp
+          ? '<span class="px-3 py-1 rounded-full text-sm font-semibold text-white" style="background-color: var(--accent-chalk);">已取貨</span>'
+          : '<span class="px-3 py-1 rounded-full text-sm font-semibold" style="background-color: var(--bg-blush); color: var(--accent-pink); border: 1px solid var(--accent-pink);">未取貨</span>';
+
+        const card = document.createElement('div');
+        card.className = 'rounded-3xl p-5 hand-card space-y-3';
+        card.style.backgroundColor = idx % 2 === 0 ? 'var(--bg-blush)' : 'var(--bg-peach)';
+
+        const qrContainerId = `qr-${idx}`;
+        const safeOrderId = escapeHtml(order.orderId);
+        let lastFiveSection = '';
+
+        if (isPaid) {
+          // 專屬取貨 QR Code 卡片（22px 白色細格紋背景）
+          lastFiveSection = `
+            <div class="p-4 rounded-2xl hand-dashed storybook-grid text-center">
+              <p class="text-base font-semibold mb-2" style="color: var(--accent-chalk);">📱 專屬取貨 QR Code</p>
+              <div id="${qrContainerId}" class="inline-block p-3 bg-white rounded-2xl hand-card"></div>
+              <p class="text-xs font-medium mt-2" style="color: var(--border-line);">現場領取水果時，請出示此條碼給工作人員掃描</p>
+            </div>
+          `;
+        } else if (hasLastFive) {
+          lastFiveSection = `
+            <div class="pt-3 space-y-2" style="border-top: 1.5px dashed var(--border-line);">
+              <div id="lastfive-display-${safeOrderId}" class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl" style="background-color: #FFFFFF; border: 1.5px solid var(--accent-orange);">
+                <p class="text-sm font-medium" style="color: var(--text-main);">
+                  已回報後五碼：<span class="font-mono font-bold" style="color: var(--accent-orange);">${escapeHtml(order.lastFive)}</span>，等待人工對帳確認
+                </p>
+                <button
+                  type="button"
+                  data-edit-lastfive="${safeOrderId}"
+                  class="text-sm font-medium underline shrink-0"
+                  style="color: var(--border-line);"
+                >
+                  修改
+                </button>
+              </div>
+              <div id="lastfive-edit-${safeOrderId}" class="hidden space-y-2">
+                <label class="block text-sm font-semibold">💳 修改匯款帳號後五碼</label>
+                <div class="flex gap-2">
+                  <input
+                    type="text"
+                    inputmode="numeric"
+                    maxlength="5"
+                    placeholder="輸入 5 位數字"
+                    value="${escapeHtml(order.lastFive)}"
+                    data-lastfive-input="${safeOrderId}"
+                    class="flex-1 px-3.5 py-3 text-lg font-mono font-bold rounded-xl storybook-input"
+                  />
+                  <button
+                    type="button"
+                    data-submit-lastfive="${safeOrderId}"
+                    class="px-4 py-3 rounded-xl text-white text-base font-semibold shrink-0 hand-card storybook-interactive"
+                    style="background-color: var(--accent-leaf);"
+                  >
+                    送出
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        } else {
+          lastFiveSection = `
+            <div class="pt-3 space-y-2" style="border-top: 1.5px dashed var(--border-line);">
+              <label class="block text-sm font-semibold">
+                💳 回填匯款帳號後五碼
+              </label>
+              <div class="flex gap-2">
+                <input
+                  type="text"
+                  inputmode="numeric"
+                  maxlength="5"
+                  placeholder="輸入 5 位數字"
+                  value=""
+                  data-lastfive-input="${safeOrderId}"
+                  class="flex-1 px-3.5 py-3 text-lg font-mono font-bold rounded-xl storybook-input"
+                />
+                <button
+                  type="button"
+                  data-submit-lastfive="${safeOrderId}"
+                  class="px-4 py-3 rounded-xl text-white text-base font-semibold shrink-0 hand-card storybook-interactive"
+                  style="background-color: var(--accent-leaf);"
+                >
+                  送出
+                </button>
+              </div>
+            </div>
+          `;
         }
 
-        // 監聽商品數量加減按鈕點擊（事件委派）
-        productListEl.addEventListener('click', (event) => {
-            const btn = event.target.closest('.qty-btn');
-            if (!btn) return;
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="text-xs font-medium" style="color: var(--border-line);">${escapeHtml(order.timestamp)}</p>
+              <p class="text-base font-mono font-bold">${escapeHtml(order.orderId)}</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5 justify-end">
+              ${statusBadge}
+              ${pickupBadge}
+            </div>
+          </div>
+          <div class="text-base space-y-1 p-3 rounded-2xl" style="background-color: #FFFFFF; border: 1px solid var(--border-line);">
+            <p><span style="color: var(--border-line);">品項：</span><span class="font-semibold">${escapeHtml(order.items)}</span></p>
+            <p><span style="color: var(--border-line);">金額：</span><span class="font-bold text-lg" style="color: var(--accent-pink);">$${order.totalAmount} 元</span></p>
+            ${order.note ? `<p><span style="color: var(--border-line);">備註：</span>${escapeHtml(order.note)}</p>` : ''}
+          </div>
+          ${lastFiveSection}
+        `;
 
-            const id = btn.getAttribute('data-id');
-            const delta = Number(btn.getAttribute('data-delta'));
-            if (!id || isNaN(delta)) return;
+        listEl.appendChild(card);
 
-            const nextQty = Math.max(0, (quantities[id] || 0) + delta);
-            quantities[id] = nextQty;
-            clearError();
-            renderProducts();
-        });
-
-        // 監聽送出訂單按鈕
-        submitBtnEl.addEventListener('click', async () => {
-            clearError();
-
-            const name = nameInputEl.value.trim();
-            const phone = phoneInputEl.value.trim();
-            const note = noteInputEl.value.trim();
-            const items = buildOrderItemsText();
-            const totalAmount = calculateTotal();
-
-            // 送出前欄位檢查
-            if (!items) {
-                showError('請至少選購 1 項水果商品再送出訂單。');
-                return;
-            }
-            if (!name) {
-                showError('請填寫您的姓名。');
-                nameInputEl.focus();
-                return;
-            }
-            if (!phone) {
-                showError('請填寫您的聯絡電話。');
-                phoneInputEl.focus();
-                return;
-            }
-
-            const payload = {
-                name,
-                phone,
-                items,
-                totalAmount,
-                note,
-                userId: lineUserId
-            };
-
-            // 進入送出中狀態，避免重複點擊
-            submitBtnEl.disabled = true;
-            submitBtnEl.textContent = '訂單送出中，請稍候...';
-
-            try {
-                if (USE_MOCK) {
-                    // 模擬模式：延遲 0.5 秒並於 console 印出 JSON 資料
-                    console.log('[模擬模式] 準備送往後端的訂單 JSON 資料：', JSON.stringify(payload, null, 2));
-                    await new Promise((resolve) => setTimeout(resolve, 500));
-                    showSuccessView(payload, true);
-                    return;
-                }
-
-                // 正式模式：檢查 SCRIPT_URL 是否已設定
-                if (!SCRIPT_URL) {
-                    throw new Error('尚未設定 Google Apps Script 網址（SCRIPT_URL）');
-                }
-
-                const response = await fetch(SCRIPT_URL, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify(payload)
-                });
-
-                const result = await response.json();
-                if (!result.success) {
-                    throw new Error(result.message || '訂單送出失敗，請稍後再試');
-                }
-
-                showSuccessView(payload, false);
-            } catch (err) {
-                showError(err.message || '網路連線異常，請稍後再試。');
-                submitBtnEl.disabled = false;
-                updateTotal();
-            }
-        });
-
-        // 再訂一筆按鈕：重置表單與數量
-        resetBtnEl.addEventListener('click', () => {
-            PRODUCTS.forEach((p) => {
-                quantities[p.id] = 0;
+        // 已付款訂單：使用 qrcodejs 產生 QR Code（內容為訂單編號）
+        if (isPaid && typeof QRCode !== 'undefined') {
+          const qrEl = document.getElementById(qrContainerId);
+          if (qrEl) {
+            new QRCode(qrEl, {
+              text: order.orderId,
+              width: 150,
+              height: 150,
+              colorDark: '#533D36',
+              colorLight: '#FFFFFF',
+              correctLevel: QRCode.CorrectLevel.M
             });
-            nameInputEl.value = '';
-            phoneInputEl.value = '';
-            noteInputEl.value = '';
-            clearError();
+          }
+        }
+      });
+    }
 
-            submitBtnEl.disabled = false;
-            renderProducts();
+    // ==========================================
+    // 7. 頁籤切換與事件監聽
+    // ==========================================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.getElementById('tabShop').classList.toggle('hidden', tabName !== 'shop');
+      document.getElementById('tabOrders').classList.toggle('hidden', tabName !== 'orders');
 
-            successViewEl.classList.remove('show');
-            orderSectionEl.style.display = 'block';
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const isActive = btn.getAttribute('data-tab') === tabName;
+        btn.style.color = isActive ? 'var(--accent-pink)' : 'var(--border-line)';
+        btn.style.fontWeight = isActive ? '600' : '500';
+      });
+
+      if (tabName === 'orders') {
+        loadMyOrders();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+    });
+
+    // 通關碼綁定
+    document.getElementById('bindPasscodeBtn').addEventListener('click', async () => {
+      const passcodeInput = document.getElementById('passcodeInput');
+      const errorEl = document.getElementById('passcodeError');
+      const btn = document.getElementById('bindPasscodeBtn');
+      const passcode = passcodeInput.value.trim();
+
+      errorEl.classList.add('hidden');
+      if (!passcode) {
+        errorEl.textContent = '請輸入社區通關碼';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = '驗證中...';
+
+      try {
+        const res = await apiPost('bindByPasscode', {
+          userId: state.userId,
+          displayName: state.displayName,
+          passcode: passcode
+        });
+        if (!res.success) {
+          throw new Error(res.message || '通關碼錯誤');
+        }
+        state.community = res.community;
+        showWelcomeBanner(state.community.communityName);
+        enterMainApp();
+      } catch (err) {
+        errorEl.textContent = err.message;
+        errorEl.classList.remove('hidden');
+        btn.disabled = false;
+        btn.textContent = '確認進入社區團購';
+      }
+    });
+
+    // 商品數量加減
+    document.getElementById('productList').addEventListener('click', (e) => {
+      const btn = e.target.closest('.qty-btn');
+      if (!btn || btn.disabled) return;
+      const id = btn.getAttribute('data-id');
+      const delta = Number(btn.getAttribute('data-delta'));
+      state.quantities[id] = Math.max(0, (state.quantities[id] || 0) + delta);
+      document.getElementById('orderErrorBox').classList.add('hidden');
+      renderProducts();
+    });
+
+    // 送出訂單
+    document.getElementById('submitOrderBtn').addEventListener('click', async () => {
+      const errBox = document.getElementById('orderErrorBox');
+      const btn = document.getElementById('submitOrderBtn');
+      errBox.classList.add('hidden');
+
+      const name = document.getElementById('orderName').value.trim();
+      const phone = document.getElementById('orderPhone').value.trim();
+      const note = document.getElementById('orderNote').value.trim();
+      const items = state.products
+        .filter((p) => (state.quantities[p.id] || 0) > 0)
+        .map((p) => `${p.name} x ${state.quantities[p.id]}`)
+        .join(', ');
+      const totalAmount = calculateTotal();
+
+      if (!items) {
+        errBox.textContent = '請至少選購 1 項水果商品再送出訂單。';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      if (!name) {
+        errBox.textContent = '請填寫訂購人姓名。';
+        errBox.classList.remove('hidden');
+        document.getElementById('orderName').focus();
+        return;
+      }
+      if (!phone) {
+        errBox.textContent = '請填寫聯絡電話。';
+        errBox.classList.remove('hidden');
+        document.getElementById('orderPhone').focus();
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = '訂單送出中...';
+
+      try {
+        const res = await apiPost('createOrder', {
+          userId: state.userId,
+          communityCode: state.community.communityCode,
+          name: name,
+          phone: phone,
+          items: items,
+          totalAmount: totalAmount,
+          note: note
         });
 
-        // 返回聊天室按鈕（僅於 LINE App 內顯示）
-        closeLiffBtnEl.addEventListener('click', () => {
-            if (typeof liff !== 'undefined' && liff.isInClient()) {
-                liff.closeWindow();
-            }
-        });
+        if (!res.success) {
+          throw new Error(res.message || '送出訂單失敗');
+        }
 
-        // 初始渲染與 LIFF 初始化
-        renderProducts();
-        initLiff();
-    </script>
+        const bank = res.bankInfo || state.bankInfo || {};
+        document.getElementById('successOrderId').textContent = `訂單編號：${res.orderId}`;
+        document.getElementById('successTotalAmount').textContent = `$${res.totalAmount} 元`;
+        document.getElementById('bankNameDisplay').textContent = bank.bankName || '';
+        document.getElementById('bankAccountNameDisplay').textContent = bank.accountName || '';
+        document.getElementById('bankAccountNumberDisplay').textContent = bank.accountNumber || '';
+        document.getElementById('copyToast').classList.add('hidden');
+
+        if (state.isLiffClient) {
+          document.getElementById('closeLiffSuccessBtn').classList.remove('hidden');
+        }
+
+        document.getElementById('orderFormContainer').classList.add('hidden');
+        document.getElementById('orderSuccessCard').classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (err) {
+        errBox.textContent = err.message || '網路異常，請稍後再試。';
+        errBox.classList.remove('hidden');
+        btn.disabled = false;
+        updateTotalDisplay();
+      }
+    });
+
+    // 一鍵複製匯款帳號
+    document.getElementById('copyBankBtn').addEventListener('click', async () => {
+      const accountText = document.getElementById('bankAccountNumberDisplay').textContent.trim();
+      if (!accountText) return;
+      try {
+        await navigator.clipboard.writeText(accountText);
+        document.getElementById('copyToast').classList.remove('hidden');
+      } catch (e) {
+        alert('匯款帳號：' + accountText);
+      }
+    });
+
+    // 成功畫面按鈕
+    document.getElementById('goMyOrdersBtn').addEventListener('click', () => switchTab('orders'));
+    document.getElementById('orderAgainBtn').addEventListener('click', () => {
+      state.products.forEach((p) => { state.quantities[p.id] = 0; });
+      document.getElementById('orderNote').value = '';
+      document.getElementById('orderSuccessCard').classList.add('hidden');
+      document.getElementById('orderFormContainer').classList.remove('hidden');
+      document.getElementById('submitOrderBtn').disabled = false;
+      renderProducts();
+    });
+    document.getElementById('closeLiffSuccessBtn').addEventListener('click', () => {
+      if (typeof liff !== 'undefined' && liff.isInClient()) {
+        liff.closeWindow();
+      }
+    });
+
+    // 我的訂單：重新整理 & 修改／送出帳號後五碼
+    document.getElementById('refreshOrdersBtn').addEventListener('click', loadMyOrders);
+    document.getElementById('myOrdersList').addEventListener('click', async (e) => {
+      const editBtn = e.target.closest('[data-edit-lastfive]');
+      if (editBtn) {
+        const orderId = editBtn.getAttribute('data-edit-lastfive');
+        const displayEl = document.getElementById(`lastfive-display-${orderId}`);
+        const editEl = document.getElementById(`lastfive-edit-${orderId}`);
+        if (displayEl) displayEl.classList.add('hidden');
+        if (editEl) editEl.classList.remove('hidden');
+        return;
+      }
+
+      const btn = e.target.closest('[data-submit-lastfive]');
+      if (!btn) return;
+      const orderId = btn.getAttribute('data-submit-lastfive');
+      const input = document.querySelector(`[data-lastfive-input="${CSS.escape(orderId)}"]`);
+      const lastFive = input ? input.value.trim() : '';
+
+      if (!/^\d{5}$/.test(lastFive)) {
+        alert('請輸入正確的 5 位數字帳號後五碼');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = '送出中...';
+      try {
+        const res = await apiPost('updateLastFive', {
+          orderId: orderId,
+          userId: state.userId,
+          lastFive: lastFive
+        });
+        if (!res.success) {
+          throw new Error(res.message || '更新失敗');
+        }
+        alert('帳號後五碼已送出！團主對帳確認後將透過 LINE 通知您。');
+        loadMyOrders();
+      } catch (err) {
+        alert(err.message);
+        btn.disabled = false;
+        btn.textContent = '送出';
+      }
+    });
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // 啟動應用程式
+    bootstrap();
+  </script>
 </body>
-
 </html>

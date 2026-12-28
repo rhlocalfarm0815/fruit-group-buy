@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>返家的果｜現場理貨核銷</title>
+
+  <!-- Google Fonts: Zen Maru Gothic + Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS (CDN) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- QR Code 掃描套件 (html5-qrcode) -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+  <style>
+    :root {
+      --text-main: #533D36;
+      --border-line: #8C736B;
+      --bg-blush: #FCE8EC;
+      --bg-peach: #FDF0F0;
+      --accent-yellow: #F7CE5B;
+      --accent-pink: #E05A80;
+      --accent-orange: #F08A4B;
+      --accent-berry: #E56B6F;
+      --accent-leaf: #7A9E62;
+      --accent-chalk: #4F6B5D;
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-peach);
+      color: var(--text-main);
+      font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
+      letter-spacing: 0.02em;
+    }
+
+    h1, h2, h3 {
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: var(--text-main);
+    }
+
+    /* 22px 白色細格紋背景 */
+    .storybook-grid {
+      background-color: var(--bg-blush);
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.85) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.85) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+
+    .hand-card {
+      border: 1.5px solid var(--border-line);
+      box-shadow: 0 2px 0 rgba(140, 115, 107, 0.14);
+    }
+
+    .hand-dashed {
+      border: 1.5px dashed var(--border-line);
+    }
+
+    .storybook-interactive {
+      transition: transform 0.25s ease, background-color 0.25s ease;
+    }
+
+    .storybook-interactive:hover:not(:disabled) {
+      transform: scale(1.03);
+    }
+
+    .storybook-interactive:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    /* 紙張顆粒紋理疊層 */
+    .paper-grain {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.03;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    .storybook-input {
+      background-color: #FFFFFF;
+      border: 1.5px solid var(--border-line);
+      color: var(--text-main);
+    }
+
+    .storybook-input:focus {
+      outline: none;
+      border-color: var(--accent-pink);
+    }
+
+    .storybook-input::placeholder {
+      color: #A8948D;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-12">
+
+  <!-- 紙張顆粒紋理 (inline SVG feTurbulence) -->
+  <svg class="paper-grain" aria-hidden="true">
+    <filter id="paperNoise">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch" />
+    </filter>
+    <rect width="100%" height="100%" filter="url(#paperNoise)" />
+  </svg>
+
+  <!-- 頂部標題列 -->
+  <header class="sticky top-0 z-30 backdrop-blur-sm" style="background-color: rgba(252, 232, 236, 0.94); border-bottom: 1.5px solid var(--border-line);">
+    <div class="max-w-md mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <span class="w-10 h-10 rounded-2xl flex items-center justify-center text-2xl hand-card" style="background-color: var(--accent-leaf);">📦</span>
+        <div>
+          <h1 class="text-xl leading-tight">現場理貨核銷</h1>
+          <p class="text-xs font-medium" style="color: var(--border-line);">《返家的果》工作人員專用</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="mockBadge" class="hidden px-2.5 py-1 rounded-full text-xs font-medium" style="background-color: var(--bg-peach); color: var(--accent-pink); border: 1px solid var(--accent-pink);">
+          模擬模式
+        </span>
+        <button id="lockBtn" type="button" class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold hand-card storybook-interactive" style="background-color: #FFFFFF; color: var(--text-main);">
+          鎖定登出
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-md mx-auto px-4 pt-5 space-y-5">
+
+    <!-- ===================================== -->
+    <!-- 1. 解鎖畫面 -->
+    <!-- ===================================== -->
+    <section id="unlockView" class="rounded-3xl p-6 hand-card storybook-grid space-y-5">
+      <div class="text-center">
+        <div class="w-16 h-16 mx-auto mb-3 rounded-full flex items-center justify-center text-3xl hand-card" style="background-color: var(--accent-yellow);">🔐</div>
+        <h2 class="text-2xl">工作人員身分驗證</h2>
+        <p class="text-base mt-1" style="color: var(--border-line);">請輸入現場理貨核銷密碼</p>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label for="pinInput" class="block text-base font-medium mb-2">核銷密碼</label>
+          <input
+            id="pinInput"
+            type="password"
+            inputmode="numeric"
+            placeholder="請輸入密碼"
+            class="w-full px-4 py-4 text-xl font-semibold tracking-widest rounded-2xl storybook-input"
+          />
+        </div>
+
+        <div id="unlockError" class="hidden p-3.5 rounded-2xl text-base font-semibold" style="background-color: #FFF5F5; border: 1.5px solid var(--accent-berry); color: var(--accent-berry);"></div>
+
+        <button
+          id="unlockBtn"
+          type="button"
+          class="w-full py-4 rounded-2xl text-white text-xl font-semibold hand-card storybook-interactive"
+          style="background-color: var(--accent-leaf);"
+        >
+          解鎖進入理貨系統
+        </button>
+
+        <p id="mockUnlockHint" class="hidden text-xs text-center font-medium" style="color: var(--border-line);">
+          模擬模式：輸入任意密碼即可預覽（測試編號：ORD-20261227-001 / 002 / 003）
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================================== -->
+    <!-- 2. 掃碼與查詢主畫面 -->
+    <!-- ===================================== -->
+    <div id="mainView" class="hidden space-y-5">
+
+      <!-- 相機掃描區 -->
+      <section class="rounded-3xl p-5 hand-card space-y-4" style="background-color: var(--bg-blush);">
+        <button
+          id="startScanBtn"
+          type="button"
+          class="w-full py-4 px-5 rounded-2xl text-xl font-semibold hand-card storybook-interactive flex items-center justify-center gap-2"
+          style="background-color: var(--accent-yellow); color: var(--text-main);"
+        >
+          <span class="text-2xl">📷</span>
+          <span>開啟相機掃描 QR Code</span>
+        </button>
+
+        <button
+          id="stopScanBtn"
+          type="button"
+          class="hidden w-full py-3.5 px-5 rounded-2xl text-white text-lg font-semibold hand-card storybook-interactive"
+          style="background-color: var(--accent-chalk);"
+        >
+          關閉相機掃描
+        </button>
+
+        <!-- html5-qrcode 掃描器容器 -->
+        <div id="qrReaderWrapper" class="hidden rounded-2xl overflow-hidden hand-card" style="background-color: var(--text-main);">
+          <div id="qrReader" class="w-full"></div>
+        </div>
+
+        <!-- 手繪波浪分隔線 -->
+        <svg class="w-full h-3" viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,6 Q15,1 30,6 T60,6 T90,6 T120,6 T150,6 T180,6 T210,6 T240,6 T270,6 T300,6" fill="none" stroke="#8C736B" stroke-width="1.2" stroke-linecap="round" />
+        </svg>
+
+        <!-- 手動輸入訂單編號備援區 -->
+        <div class="space-y-2">
+          <label for="manualOrderInput" class="block text-base font-semibold">
+            🔍 手動輸入訂單編號（備援查詢）
+          </label>
+          <div class="flex gap-2">
+            <input
+              id="manualOrderInput"
+              type="text"
+              placeholder="例如：ORD-20261227-001"
+              class="flex-1 min-w-0 px-3.5 py-3.5 text-base font-mono font-bold rounded-2xl storybook-input"
+            />
+            <button
+              id="manualLookupBtn"
+              type="button"
+              class="px-5 py-3.5 rounded-2xl text-white text-lg font-semibold shrink-0 hand-card storybook-interactive"
+              style="background-color: var(--accent-leaf);"
+            >
+              查詢
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 查詢錯誤訊息 -->
+      <div id="lookupErrorBox" class="hidden p-4 rounded-2xl text-lg font-semibold text-center hand-card" style="background-color: #FFF5F5; border-color: var(--accent-berry); color: var(--accent-berry);"></div>
+
+      <!-- ===================================== -->
+      <!-- 3. 大字理貨單結果卡片（22px 白色細格紋背景） -->
+      <!-- ===================================== -->
+      <section id="resultCard" class="hidden rounded-3xl p-5 hand-card storybook-grid space-y-4">
+        <!-- 頂部：訂單編號與付款狀態 -->
+        <div class="flex items-start justify-between gap-2 pb-3" style="border-bottom: 1.5px dashed var(--border-line);">
+          <div>
+            <p class="text-xs font-medium" style="color: var(--border-line);">訂單編號</p>
+            <p id="resOrderId" class="text-lg font-mono font-bold"></p>
+          </div>
+          <span id="resPaymentBadge" class="px-4 py-1.5 rounded-full text-base font-semibold shrink-0"></span>
+        </div>
+
+        <!-- 重複取貨紅色警示條 -->
+        <div id="alreadyPickedBanner" class="hidden p-4 rounded-2xl text-white text-lg font-semibold leading-snug hand-card" style="background-color: var(--accent-berry);">
+        </div>
+
+        <!-- 未付款紅色提醒 -->
+        <div id="unpaidWarningBanner" class="hidden p-4 rounded-2xl text-base font-semibold" style="background-color: #FFF5F5; border: 1.5px solid var(--accent-berry); color: var(--accent-berry);">
+          ⚠️ 此訂單尚未完成對帳付款！請先向顧客確認款項後再行發放。
+        </div>
+
+        <!-- 訂購人與社區（大字顯示） -->
+        <div class="grid grid-cols-2 gap-3 p-4 rounded-2xl hand-card" style="background-color: #FFFFFF;">
+          <div>
+            <p class="text-xs font-medium" style="color: var(--border-line);">訂購人姓名</p>
+            <p id="resCustomerName" class="text-2xl font-bold mt-0.5"></p>
+          </div>
+          <div>
+            <p class="text-xs font-medium" style="color: var(--border-line);">所屬社區</p>
+            <p id="resCommunityName" class="text-xl font-semibold mt-0.5" style="color: var(--accent-chalk);"></p>
+          </div>
+        </div>
+
+        <!-- 本次應給水果品項（字體放大加粗） -->
+        <div class="p-4 rounded-2xl hand-dashed" style="background-color: #FFFFFF;">
+          <p class="text-sm font-semibold mb-1" style="color: var(--accent-chalk);">🍎 本次應給水果品項</p>
+          <p id="resItems" class="text-2xl font-bold leading-snug" style="color: var(--accent-pink);"></p>
+        </div>
+
+        <!-- 顧客備註 -->
+        <div class="p-3.5 rounded-2xl" style="background-color: #FFFFFF; border: 1px solid var(--border-line);">
+          <p class="text-xs font-medium" style="color: var(--border-line);">顧客備註</p>
+          <p id="resNote" class="text-lg font-medium mt-0.5"></p>
+        </div>
+
+        <!-- 核銷成功提示 -->
+        <div id="pickupSuccessBanner" class="hidden p-4 rounded-2xl text-center space-y-1 hand-card text-white" style="background-color: var(--accent-chalk);">
+          <p class="text-2xl font-bold">✅ 取貨核銷成功！</p>
+          <p id="pickupTimeText" class="text-base font-medium"></p>
+        </div>
+
+        <!-- 一鍵核銷按鈕（僅已付款且未取貨時顯示） -->
+        <button
+          id="confirmPickupBtn"
+          type="button"
+          class="hidden w-full py-5 px-6 rounded-2xl text-white text-2xl font-bold hand-card storybook-interactive"
+          style="background-color: var(--accent-leaf);"
+        >
+          ✅ 確認已取貨
+        </button>
+
+        <!-- 掃描下一筆按鈕 -->
+        <button
+          id="nextScanBtn"
+          type="button"
+          class="hidden w-full py-4 px-6 rounded-2xl text-xl font-semibold hand-card storybook-interactive"
+          style="background-color: var(--accent-yellow); color: var(--text-main);"
+        >
+          掃描下一筆
+        </button>
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    // ==========================================
+    // 1. 頂部設定區（嚴禁在此寫入 STAFF_PIN 或任何 Token）
+    // ==========================================
+    const SCRIPT_URL = 'https://docs.google.com/spreadsheets/d/1SVv_kfdmkS3rcz2S9gCD2QXIpdxmx46YcRQQReHKIbM/edit?usp=sharing';
+    const USE_MOCK = false; // 瀏覽器預覽時為 true，正式上線改為 false
+
+    const PIN_STORAGE_KEY = 'fruit_verify_staff_pin';
+
+    // 全域狀態
+    let currentPin = '';
+    let currentOrder = null;
+    let html5QrCode = null;
+    let isScanning = false;
+
+    // Mock 測試訂單資料（僅 USE_MOCK === true 時使用）
+    const MOCK_ORDERS = {
+      'ORD-20261227-001': {
+        orderId: 'ORD-20261227-001',
+        communityName: '陽光花園社區',
+        name: '林美華',
+        phone: '0912345678',
+        items: '愛文芒果 x 2, 巨峰葡萄 x 1',
+        totalAmount: 980,
+        note: '請幫我挑甜一點的，謝謝！',
+        paymentStatus: '已付款',
+        pickupStatus: '未取貨',
+        pickupTime: ''
+      },
+      'ORD-20261227-002': {
+        orderId: 'ORD-20261227-002',
+        communityName: '陽光花園社區',
+        name: '陳大明',
+        phone: '0922333444',
+        items: '玉荷包荔枝 x 3',
+        totalAmount: 660,
+        note: '',
+        paymentStatus: '已付款',
+        pickupStatus: '已取貨',
+        pickupTime: '2026/12/28 15:20:11'
+      },
+      'ORD-20261227-003': {
+        orderId: 'ORD-20261227-003',
+        communityName: '陽光花園社區',
+        name: '張小芳',
+        phone: '0933555666',
+        items: '愛文芒果 x 1',
+        totalAmount: 350,
+        note: '現場補匯款',
+        paymentStatus: '未付款',
+        pickupStatus: '未取貨',
+        pickupTime: ''
+      }
+    };
+
+    // ==========================================
+    // 2. 初始化與解鎖控制
+    // ==========================================
+    function init() {
+      if (USE_MOCK) {
+        document.getElementById('mockBadge').classList.remove('hidden');
+        document.getElementById('mockUnlockHint').classList.remove('hidden');
+      }
+
+      const savedPin = sessionStorage.getItem(PIN_STORAGE_KEY);
+      if (savedPin) {
+        currentPin = savedPin;
+        showMainView();
+      } else {
+        showUnlockView();
+      }
+    }
+
+    function showUnlockView(errorMessage) {
+      stopCameraIfNeeded();
+      document.getElementById('mainView').classList.add('hidden');
+      document.getElementById('lockBtn').classList.add('hidden');
+      document.getElementById('unlockView').classList.remove('hidden');
+
+      const errEl = document.getElementById('unlockError');
+      if (errorMessage) {
+        errEl.textContent = errorMessage;
+        errEl.classList.remove('hidden');
+      } else {
+        errEl.classList.add('hidden');
+      }
+    }
+
+    function showMainView() {
+      document.getElementById('unlockView').classList.add('hidden');
+      document.getElementById('mainView').classList.remove('hidden');
+      document.getElementById('lockBtn').classList.remove('hidden');
+    }
+
+    function handleAuthError() {
+      sessionStorage.removeItem(PIN_STORAGE_KEY);
+      currentPin = '';
+      document.getElementById('pinInput').value = '';
+      showUnlockView('密碼錯誤，請重新輸入');
+    }
+
+    document.getElementById('unlockBtn').addEventListener('click', () => {
+      const pinVal = document.getElementById('pinInput').value.trim();
+      const errEl = document.getElementById('unlockError');
+      if (!pinVal) {
+        errEl.textContent = '請輸入工作人員密碼';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      currentPin = pinVal;
+      sessionStorage.setItem(PIN_STORAGE_KEY, currentPin);
+      showMainView();
+    });
+
+    document.getElementById('pinInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        document.getElementById('unlockBtn').click();
+      }
+    });
+
+    document.getElementById('lockBtn').addEventListener('click', () => {
+      sessionStorage.removeItem(PIN_STORAGE_KEY);
+      currentPin = '';
+      document.getElementById('pinInput').value = '';
+      resetResultCard();
+      showUnlockView();
+    });
+
+    // ==========================================
+    // 3. 相機 QR Code 掃描 (html5-qrcode)
+    // ==========================================
+    document.getElementById('startScanBtn').addEventListener('click', async () => {
+      if (typeof Html5Qrcode === 'undefined') {
+        showLookupError('QR Code 掃描套件載入失敗，請改用下方手動輸入訂單編號。');
+        return;
+      }
+
+      clearLookupError();
+      resetResultCard();
+
+      const wrapper = document.getElementById('qrReaderWrapper');
+      const startBtn = document.getElementById('startScanBtn');
+      const stopBtn = document.getElementById('stopScanBtn');
+
+      wrapper.classList.remove('hidden');
+      startBtn.classList.add('hidden');
+      stopBtn.classList.remove('hidden');
+
+      try {
+        html5QrCode = new Html5Qrcode('qrReader');
+        isScanning = true;
+
+        await html5QrCode.start(
+          { facingMode: 'environment' },
+          { fps: 10, qrbox: { width: 240, height: 240 } },
+          async (decodedText) => {
+            await stopCameraIfNeeded();
+            const orderId = String(decodedText || '').trim();
+            document.getElementById('manualOrderInput').value = orderId;
+            lookupOrder(orderId);
+          },
+          () => {}
+        );
+      } catch (err) {
+        await stopCameraIfNeeded();
+        showLookupError('無法開啟相機（請確認瀏覽器相機權限），您可改用下方手動輸入訂單編號查詢。');
+      }
+    });
+
+    document.getElementById('stopScanBtn').addEventListener('click', stopCameraIfNeeded);
+
+    async function stopCameraIfNeeded() {
+      if (html5QrCode && isScanning) {
+        try {
+          await html5QrCode.stop();
+          await html5QrCode.clear();
+        } catch (e) {}
+      }
+      isScanning = false;
+      document.getElementById('qrReaderWrapper').classList.add('hidden');
+      document.getElementById('stopScanBtn').classList.add('hidden');
+      document.getElementById('startScanBtn').classList.remove('hidden');
+    }
+
+    // ==========================================
+    // 4. 查詢訂單 (action=lookupOrder)
+    // ==========================================
+    document.getElementById('manualLookupBtn').addEventListener('click', () => {
+      const orderId = document.getElementById('manualOrderInput').value.trim();
+      lookupOrder(orderId);
+    });
+
+    document.getElementById('manualOrderInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        document.getElementById('manualLookupBtn').click();
+      }
+    });
+
+    async function lookupOrder(orderId) {
+      clearLookupError();
+      resetResultCard();
+
+      if (!orderId) {
+        showLookupError('請先掃描條碼或輸入訂單編號');
+        return;
+      }
+
+      const btn = document.getElementById('manualLookupBtn');
+      btn.disabled = true;
+      btn.textContent = '查詢中...';
+
+      try {
+        const res = await apiLookupOrder(orderId, currentPin);
+        if (!res.success) {
+          if (res.message && res.message.indexOf('密碼錯誤') !== -1) {
+            handleAuthError();
+            return;
+          }
+          throw new Error(res.message || '查無此訂單');
+        }
+
+        currentOrder = res.order;
+        renderResultCard(currentOrder);
+      } catch (err) {
+        showLookupError(err.message || '查詢失敗，請稍後再試');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '查詢';
+      }
+    }
+
+    function renderResultCard(order) {
+      document.getElementById('resOrderId').textContent = order.orderId;
+      document.getElementById('resCustomerName').textContent = order.name;
+      document.getElementById('resCommunityName').textContent = order.communityName;
+      document.getElementById('resItems').textContent = order.items;
+      document.getElementById('resNote').textContent = order.note || '無';
+
+      const payBadge = document.getElementById('resPaymentBadge');
+      const unpaidBanner = document.getElementById('unpaidWarningBanner');
+      const pickedBanner = document.getElementById('alreadyPickedBanner');
+      const confirmBtn = document.getElementById('confirmPickupBtn');
+      const nextBtn = document.getElementById('nextScanBtn');
+      const successBanner = document.getElementById('pickupSuccessBanner');
+
+      successBanner.classList.add('hidden');
+
+      const isPaid = order.paymentStatus === '已付款';
+      const isPickedUp = order.pickupStatus === '已取貨';
+
+      if (isPaid) {
+        payBadge.textContent = '✓ 已付款';
+        payBadge.style.backgroundColor = 'var(--accent-leaf)';
+        payBadge.style.color = '#FFFFFF';
+        payBadge.style.border = '1px solid var(--border-line)';
+        unpaidBanner.classList.add('hidden');
+      } else {
+        payBadge.textContent = '✕ 未付款';
+        payBadge.style.backgroundColor = 'var(--accent-yellow)';
+        payBadge.style.color = 'var(--text-main)';
+        payBadge.style.border = '1px solid var(--border-line)';
+        unpaidBanner.classList.remove('hidden');
+      }
+
+      if (isPickedUp) {
+        pickedBanner.textContent = `⚠️ 此訂單已於 ${order.pickupTime || '稍早'} 取貨完成，請勿重複發放！`;
+        pickedBanner.classList.remove('hidden');
+        confirmBtn.classList.add('hidden');
+        nextBtn.classList.remove('hidden');
+      } else {
+        pickedBanner.classList.add('hidden');
+        if (isPaid) {
+          confirmBtn.classList.remove('hidden');
+          confirmBtn.disabled = false;
+          confirmBtn.textContent = '✅ 確認已取貨';
+          nextBtn.classList.add('hidden');
+        } else {
+          confirmBtn.classList.add('hidden');
+          nextBtn.classList.remove('hidden');
+        }
+      }
+
+      document.getElementById('resultCard').classList.remove('hidden');
+    }
+
+    // ==========================================
+    // 5. 確認已取貨 (action=confirmPickup)
+    // ==========================================
+    document.getElementById('confirmPickupBtn').addEventListener('click', async () => {
+      if (!currentOrder) return;
+
+      const confirmBtn = document.getElementById('confirmPickupBtn');
+      confirmBtn.disabled = true;
+      confirmBtn.textContent = '核銷處理中...';
+
+      try {
+        const res = await apiConfirmPickup(currentOrder.orderId, currentPin);
+        if (!res.success) {
+          if (res.message && res.message.indexOf('密碼錯誤') !== -1) {
+            handleAuthError();
+            return;
+          }
+          if (res.alreadyPickedUp) {
+            currentOrder.pickupStatus = '已取貨';
+            currentOrder.pickupTime = res.pickupTime || '';
+            renderResultCard(currentOrder);
+            return;
+          }
+          throw new Error(res.message || '核銷失敗');
+        }
+
+        confirmBtn.classList.add('hidden');
+        document.getElementById('pickupTimeText').textContent = `取貨時間：${res.pickupTime}`;
+        document.getElementById('pickupSuccessBanner').classList.remove('hidden');
+        document.getElementById('nextScanBtn').classList.remove('hidden');
+      } catch (err) {
+        showLookupError(err.message || '核銷失敗，請重試');
+        confirmBtn.disabled = false;
+        confirmBtn.textContent = '✅ 確認已取貨';
+      }
+    });
+
+    document.getElementById('nextScanBtn').addEventListener('click', () => {
+      resetResultCard();
+      document.getElementById('manualOrderInput').value = '';
+      clearLookupError();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // ==========================================
+    // 6. API 呼叫層（真實 Apps Script 與 USE_MOCK）
+    // ==========================================
+    async function apiLookupOrder(orderId, pin) {
+      if (USE_MOCK) {
+        await new Promise((r) => setTimeout(r, 250));
+        const found = MOCK_ORDERS[orderId];
+        if (!found) {
+          return { success: false, message: '找不到訂單編號：' + orderId };
+        }
+        return { success: true, order: Object.assign({}, found) };
+      }
+
+      if (!SCRIPT_URL || SCRIPT_URL.indexOf('請貼上') !== -1) {
+        throw new Error('尚未設定 SCRIPT_URL');
+      }
+
+      const query = new URLSearchParams({
+        action: 'lookupOrder',
+        orderId: orderId,
+        pin: pin
+      });
+      const resp = await fetch(`${SCRIPT_URL}?${query.toString()}`);
+      return await resp.json();
+    }
+
+    async function apiConfirmPickup(orderId, pin) {
+      if (USE_MOCK) {
+        await new Promise((r) => setTimeout(r, 300));
+        const target = MOCK_ORDERS[orderId];
+        if (!target) {
+          return { success: false, message: '找不到訂單編號：' + orderId };
+        }
+        if (target.pickupStatus === '已取貨') {
+          return {
+            success: false,
+            alreadyPickedUp: true,
+            pickupTime: target.pickupTime,
+            message: `警告：此訂單已於 ${target.pickupTime} 取貨完成`
+          };
+        }
+        const nowStr = new Date().toLocaleString('zh-TW', { hour12: false });
+        target.pickupStatus = '已取貨';
+        target.pickupTime = nowStr;
+        return { success: true, pickupTime: nowStr, message: '已確認取貨完成' };
+      }
+
+      if (!SCRIPT_URL || SCRIPT_URL.indexOf('請貼上') !== -1) {
+        throw new Error('尚未設定 SCRIPT_URL');
+      }
+
+      const resp = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'confirmPickup',
+          orderId: orderId,
+          pin: pin
+        })
+      });
+      return await resp.json();
+    }
+
+    // ==========================================
+    // 7. UI 輔助函式
+    // ==========================================
+    function showLookupError(msg) {
+      const box = document.getElementById('lookupErrorBox');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+    }
+
+    function clearLookupError() {
+      const box = document.getElementById('lookupErrorBox');
+      box.textContent = '';
+      box.classList.add('hidden');
+    }
+
+    function resetResultCard() {
+      currentOrder = null;
+      document.getElementById('resultCard').classList.add('hidden');
+    }
+
+    init();
+  </script>
+</body>
+</html>
