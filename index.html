@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -8,7 +9,9 @@
   <!-- Google Fonts: Zen Maru Gothic + Noto Sans TC -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Zen+Maru+Gothic:wght@500;700&display=swap"
+    rel="stylesheet" />
 
   <!-- Tailwind CSS (CDN) -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -43,7 +46,9 @@
       letter-spacing: 0.02em;
     }
 
-    h1, h2, h3 {
+    h1,
+    h2,
+    h3 {
       font-weight: 600;
       letter-spacing: 0.05em;
       color: var(--text-main);
@@ -116,6 +121,7 @@
     }
   </style>
 </head>
+
 <body class="min-h-screen safe-bottom">
 
   <!-- 紙張顆粒紋理 (inline SVG feTurbulence) -->
@@ -127,16 +133,19 @@
   </svg>
 
   <!-- 頂部品牌標題列 -->
-  <header class="sticky top-0 z-30 backdrop-blur-sm" style="background-color: rgba(252, 232, 236, 0.94); border-bottom: 1.5px solid var(--border-line);">
+  <header class="sticky top-0 z-30 backdrop-blur-sm"
+    style="background-color: rgba(252, 232, 236, 0.94); border-bottom: 1.5px solid var(--border-line);">
     <div class="max-w-md mx-auto px-4 py-3 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
-        <span class="w-10 h-10 rounded-2xl flex items-center justify-center text-2xl hand-card" style="background-color: var(--accent-yellow);">🍊</span>
+        <span class="w-10 h-10 rounded-2xl flex items-center justify-center text-2xl hand-card"
+          style="background-color: var(--accent-yellow);">🍊</span>
         <div>
           <h1 class="text-xl leading-tight">返家的果</h1>
           <p class="text-xs font-medium" style="color: var(--border-line);">產地直送・社區鄰里繪本小舖</p>
         </div>
       </div>
-      <span id="mockBadge" class="hidden px-2.5 py-1 rounded-full text-xs font-medium" style="background-color: var(--bg-peach); color: var(--accent-pink); border: 1px solid var(--accent-pink);">
+      <span id="mockBadge" class="hidden px-2.5 py-1 rounded-full text-xs font-medium"
+        style="background-color: var(--bg-peach); color: var(--accent-pink); border: 1px solid var(--accent-pink);">
         模擬預覽中
       </span>
     </div>
@@ -152,40 +161,38 @@
           <p id="welcomeText" class="text-base font-semibold" style="color: var(--accent-pink);"></p>
           <p class="text-sm mt-0.5" style="color: var(--text-main);">系統已為您完成社區綁定，下次開啟即可直接選購鮮果！</p>
         </div>
-        <button type="button" onclick="document.getElementById('welcomeBanner').classList.add('hidden')" class="font-semibold text-lg px-1" style="color: var(--border-line);" aria-label="關閉歡迎提示">✕</button>
+        <button type="button" onclick="document.getElementById('welcomeBanner').classList.add('hidden')"
+          class="font-semibold text-lg px-1" style="color: var(--border-line);" aria-label="關閉歡迎提示">✕</button>
       </div>
     </div>
 
     <!-- 載入中畫面 -->
     <section id="loadingView" class="py-16 text-center">
-      <div class="inline-block w-11 h-11 rounded-full border-4 animate-spin mb-3" style="border-color: var(--accent-yellow); border-top-color: var(--accent-leaf);"></div>
+      <div class="inline-block w-11 h-11 rounded-full border-4 animate-spin mb-3"
+        style="border-color: var(--accent-yellow); border-top-color: var(--accent-leaf);"></div>
       <p class="text-lg font-medium" style="color: var(--border-line);">正在為您準備新鮮水果清單...</p>
     </section>
 
     <!-- 尚未綁定社區：單一通關碼輸入畫面（不暴露其他社區名單） -->
     <section id="passcodeView" class="hidden">
       <div class="rounded-3xl p-6 hand-card storybook-grid">
-        <div class="w-16 h-16 mx-auto mb-4 rounded-full flex items-center justify-center text-3xl hand-card" style="background-color: var(--accent-yellow);">🏡</div>
+        <div class="w-16 h-16 mx-auto mb-4 rounded-full flex items-center justify-center text-3xl hand-card"
+          style="background-color: var(--accent-yellow);">🏡</div>
         <h2 class="text-2xl text-center mb-2">歡迎來到《返家的果》</h2>
         <p class="text-base text-center mb-6" style="color: var(--border-line);">請輸入您社區專屬的「團購通關碼」，即可查看本週水果與取貨資訊。</p>
 
         <div class="space-y-4">
           <div>
             <label for="passcodeInput" class="block text-base font-medium mb-2">社區通關碼</label>
-            <input
-              id="passcodeInput"
-              type="text"
-              placeholder="請輸入通關碼（例如：SUN888）"
-              class="w-full px-4 py-4 text-lg font-medium tracking-wider rounded-2xl storybook-input"
-            />
+            <input id="passcodeInput" type="text" placeholder="請輸入通關碼（例如：SUN888）"
+              class="w-full px-4 py-4 text-lg font-medium tracking-wider rounded-2xl storybook-input" />
           </div>
-          <div id="passcodeError" class="hidden p-3 rounded-xl text-base font-medium" style="background-color: #FFF5F5; border: 1.5px solid var(--accent-berry); color: var(--accent-berry);"></div>
-          <button
-            id="bindPasscodeBtn"
-            type="button"
+          <div id="passcodeError" class="hidden p-3 rounded-xl text-base font-medium"
+            style="background-color: #FFF5F5; border: 1.5px solid var(--accent-berry); color: var(--accent-berry);">
+          </div>
+          <button id="bindPasscodeBtn" type="button"
             class="w-full py-4 rounded-2xl text-white text-xl font-semibold hand-card storybook-interactive"
-            style="background-color: var(--accent-leaf);"
-          >
+            style="background-color: var(--accent-leaf);">
             確認進入社區團購
           </button>
         </div>
@@ -203,14 +210,16 @@
         <div class="rounded-3xl p-4 hand-card storybook-grid">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-medium mb-1" style="background-color: #FFFFFF; border: 1px solid var(--border-line); color: var(--accent-chalk);">目前團購社區</span>
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-medium mb-1"
+                style="background-color: #FFFFFF; border: 1px solid var(--border-line); color: var(--accent-chalk);">目前團購社區</span>
               <h2 id="communityNameDisplay" class="text-2xl"></h2>
             </div>
             <span id="communityStatusBadge" class="px-3 py-1 rounded-full text-sm font-semibold shrink-0"></span>
           </div>
           <!-- 手繪波浪分隔線 -->
           <svg class="w-full h-3 my-2" viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M0,6 Q15,1 30,6 T60,6 T90,6 T120,6 T150,6 T180,6 T210,6 T240,6 T270,6 T300,6" fill="none" stroke="#8C736B" stroke-width="1.2" stroke-linecap="round" />
+            <path d="M0,6 Q15,1 30,6 T60,6 T90,6 T120,6 T150,6 T180,6 T210,6 T240,6 T270,6 T300,6" fill="none"
+              stroke="#8C736B" stroke-width="1.2" stroke-linecap="round" />
           </svg>
           <div class="flex items-center gap-1.5 text-sm font-medium" style="color: var(--accent-chalk);">
             <span>⏰ 專屬結單時間：</span>
@@ -219,7 +228,8 @@
         </div>
 
         <!-- 結單鎖定提示 -->
-        <div id="expiredAlert" class="hidden p-4 rounded-2xl text-base font-semibold text-center hand-card" style="background-color: #FFF5F5; border-color: var(--accent-berry); color: var(--accent-berry);">
+        <div id="expiredAlert" class="hidden p-4 rounded-2xl text-base font-semibold text-center hand-card"
+          style="background-color: #FFF5F5; border-color: var(--accent-berry); color: var(--accent-berry);">
           🔒 本社區本檔期已結單，目前已暫停收單，敬請期待下一期開團！
         </div>
 
@@ -244,37 +254,45 @@
               <span>📝</span><span>訂購人資料</span>
             </h3>
             <div>
-              <label for="orderName" class="block text-base font-medium mb-1.5">姓名 <span class="text-sm" style="color: var(--accent-pink);">（必填）</span></label>
-              <input id="orderName" type="text" placeholder="請輸入取貨人姓名" class="w-full px-4 py-3.5 text-lg rounded-2xl storybook-input" />
+              <label for="orderName" class="block text-base font-medium mb-1.5">姓名 <span class="text-sm"
+                  style="color: var(--accent-pink);">（必填）</span></label>
+              <input id="orderName" type="text" placeholder="請輸入取貨人姓名"
+                class="w-full px-4 py-3.5 text-lg rounded-2xl storybook-input" />
             </div>
             <div>
-              <label for="orderPhone" class="block text-base font-medium mb-1.5">聯絡電話 <span class="text-sm" style="color: var(--accent-pink);">（必填）</span></label>
-              <input id="orderPhone" type="tel" inputmode="tel" placeholder="例如：0912345678" class="w-full px-4 py-3.5 text-lg rounded-2xl storybook-input" />
+              <label for="orderPhone" class="block text-base font-medium mb-1.5">聯絡電話 <span class="text-sm"
+                  style="color: var(--accent-pink);">（必填）</span></label>
+              <input id="orderPhone" type="tel" inputmode="tel" placeholder="例如：0912345678"
+                class="w-full px-4 py-3.5 text-lg rounded-2xl storybook-input" />
             </div>
             <div>
-              <label for="orderNote" class="block text-base font-medium mb-1.5">備註 <span class="text-sm" style="color: var(--border-line);">（選填）</span></label>
-              <textarea id="orderNote" rows="2" placeholder="例如：請先電聯、週末取貨" class="w-full px-4 py-3 text-base rounded-2xl storybook-input"></textarea>
+              <label for="orderNote" class="block text-base font-medium mb-1.5">備註 <span class="text-sm"
+                  style="color: var(--border-line);">（選填）</span></label>
+              <textarea id="orderNote" rows="2" placeholder="例如：請先電聯、週末取貨"
+                class="w-full px-4 py-3 text-base rounded-2xl storybook-input"></textarea>
             </div>
           </div>
 
           <!-- 錯誤提示 -->
-          <div id="orderErrorBox" class="hidden p-4 rounded-2xl text-base font-medium" style="background-color: #FFF5F5; border: 1.5px solid var(--accent-berry); color: var(--accent-berry);"></div>
+          <div id="orderErrorBox" class="hidden p-4 rounded-2xl text-base font-medium"
+            style="background-color: #FFF5F5; border: 1.5px solid var(--accent-berry); color: var(--accent-berry);">
+          </div>
 
           <!-- 送出訂單按鈕（暖黃主行動按鈕） -->
-          <button
-            id="submitOrderBtn"
-            type="button"
+          <button id="submitOrderBtn" type="button"
             class="w-full py-4 px-5 rounded-2xl text-xl font-semibold hand-card storybook-interactive disabled:opacity-50 disabled:cursor-not-allowed"
-            style="background-color: var(--accent-yellow); color: var(--text-main);"
-          >
+            style="background-color: var(--accent-yellow); color: var(--text-main);">
             送出訂單（總計 $0 元）
           </button>
         </div>
 
         <!-- 下單成功畫面：放大總金額、匯款資訊與一鍵複製帳號 -->
-        <div id="orderSuccessCard" class="hidden rounded-3xl p-6 hand-card space-y-5" style="background-color: var(--bg-peach);">
+        <div id="orderSuccessCard" class="hidden rounded-3xl p-6 hand-card space-y-5"
+          style="background-color: var(--bg-peach);">
           <div class="text-center">
-            <div class="w-16 h-16 mx-auto mb-3 rounded-full flex items-center justify-center text-3xl font-bold hand-card text-white" style="background-color: var(--accent-leaf);">✓</div>
+            <div
+              class="w-16 h-16 mx-auto mb-3 rounded-full flex items-center justify-center text-3xl font-bold hand-card text-white"
+              style="background-color: var(--accent-leaf);">✓</div>
             <h3 class="text-2xl" style="color: var(--accent-chalk);">訂單已成功送出！</h3>
             <p id="successOrderId" class="text-sm font-medium mt-1" style="color: var(--border-line);"></p>
           </div>
@@ -286,45 +304,37 @@
 
           <div class="rounded-2xl p-4 space-y-2 text-base hand-card" style="background-color: #FFFFFF;">
             <p class="font-semibold text-lg">💳 匯款帳號資訊</p>
-            <p><span style="color: var(--border-line);">銀行：</span><span id="bankNameDisplay" class="font-semibold"></span></p>
-            <p><span style="color: var(--border-line);">戶名：</span><span id="bankAccountNameDisplay" class="font-semibold"></span></p>
+            <p><span style="color: var(--border-line);">銀行：</span><span id="bankNameDisplay"
+                class="font-semibold"></span></p>
+            <p><span style="color: var(--border-line);">戶名：</span><span id="bankAccountNameDisplay"
+                class="font-semibold"></span></p>
             <div class="flex items-center justify-between gap-2 pt-1">
-              <p class="font-mono text-lg font-bold" style="color: var(--accent-chalk);" id="bankAccountNumberDisplay"></p>
-              <button
-                id="copyBankBtn"
-                type="button"
+              <p class="font-mono text-lg font-bold" style="color: var(--accent-chalk);" id="bankAccountNumberDisplay">
+              </p>
+              <button id="copyBankBtn" type="button"
                 class="px-4 py-2.5 rounded-xl text-white text-sm font-semibold shrink-0 hand-card storybook-interactive"
-                style="background-color: var(--accent-leaf);"
-              >
+                style="background-color: var(--accent-leaf);">
                 一鍵複製帳號
               </button>
             </div>
-            <p id="copyToast" class="hidden text-sm font-medium" style="color: var(--accent-leaf);">✓ 已複製帳號！匯款後請至「我的訂單」填寫後五碼</p>
+            <p id="copyToast" class="hidden text-sm font-medium" style="color: var(--accent-leaf);">✓
+              已複製帳號！匯款後請至「我的訂單」填寫後五碼</p>
           </div>
 
           <div class="space-y-2.5">
-            <button
-              id="goMyOrdersBtn"
-              type="button"
+            <button id="goMyOrdersBtn" type="button"
               class="w-full py-4 rounded-2xl text-lg font-semibold hand-card storybook-interactive"
-              style="background-color: var(--accent-yellow); color: var(--text-main);"
-            >
+              style="background-color: var(--accent-yellow); color: var(--text-main);">
               前往「我的訂單」填寫後五碼
             </button>
-            <button
-              id="orderAgainBtn"
-              type="button"
+            <button id="orderAgainBtn" type="button"
               class="w-full py-3.5 rounded-2xl text-base font-semibold hand-card storybook-interactive"
-              style="background-color: #FFFFFF; color: var(--text-main);"
-            >
+              style="background-color: #FFFFFF; color: var(--text-main);">
               再訂一筆
             </button>
-            <button
-              id="closeLiffSuccessBtn"
-              type="button"
+            <button id="closeLiffSuccessBtn" type="button"
               class="hidden w-full py-3.5 rounded-2xl text-white text-base font-semibold hand-card storybook-interactive"
-              style="background-color: var(--accent-chalk);"
-            >
+              style="background-color: var(--accent-chalk);">
               返回 LINE 聊天室
             </button>
           </div>
@@ -337,7 +347,9 @@
       <section id="tabOrders" class="hidden space-y-4">
         <div class="flex items-center justify-between">
           <h2 class="text-xl">📋 我的團購訂單</h2>
-          <button id="refreshOrdersBtn" type="button" class="px-3.5 py-2 rounded-xl text-sm font-semibold hand-card storybook-interactive" style="background-color: var(--accent-yellow); color: var(--text-main);">
+          <button id="refreshOrdersBtn" type="button"
+            class="px-3.5 py-2 rounded-xl text-sm font-semibold hand-card storybook-interactive"
+            style="background-color: var(--accent-yellow); color: var(--text-main);">
             ↻ 重新整理
           </button>
         </div>
@@ -348,13 +360,16 @@
   </main>
 
   <!-- 底部固定導覽列（2 個頁籤，各佔 50% 寬度） -->
-  <nav id="bottomNav" class="hidden fixed bottom-0 left-0 right-0 z-40 nav-safe-bottom" style="background-color: var(--bg-blush); border-top: 1.5px solid var(--border-line);">
+  <nav id="bottomNav" class="hidden fixed bottom-0 left-0 right-0 z-40 nav-safe-bottom"
+    style="background-color: var(--bg-blush); border-top: 1.5px solid var(--border-line);">
     <div class="max-w-md mx-auto grid grid-cols-2">
-      <button type="button" data-tab="shop" class="nav-btn py-3 flex flex-col items-center justify-center gap-0.5 storybook-interactive">
+      <button type="button" data-tab="shop"
+        class="nav-btn py-3 flex flex-col items-center justify-center gap-0.5 storybook-interactive">
         <span class="text-2xl leading-none">🛒</span>
         <span class="text-sm">本期團購</span>
       </button>
-      <button type="button" data-tab="orders" class="nav-btn py-3 flex flex-col items-center justify-center gap-0.5 storybook-interactive">
+      <button type="button" data-tab="orders"
+        class="nav-btn py-3 flex flex-col items-center justify-center gap-0.5 storybook-interactive">
         <span class="text-2xl leading-none">📦</span>
         <span class="text-sm">我的訂單</span>
       </button>
@@ -365,7 +380,7 @@
     // ==========================================
     // 1. 頂部設定區（嚴禁在此存放 Token、試算表 ID 或工作人員密碼）
     // ==========================================
-    const SCRIPT_URL = 'https://docs.google.com/spreadsheets/d/1SVv_kfdmkS3rcz2S9gCD2QXIpdxmx46YcRQQReHKIbM/edit?usp=sharing';
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxVp-rIayAJi0mTUA2BlsaE6gvVg-p2Tc-9QwOJgkZuWhJIkEjDF2_kyTPLGWWOpLXiBQ/exec';
     const LIFF_ID = '2013455267-RcML7gya';
     const USE_MOCK = false; // 瀏覽器預覽時為 true，正式上線改為 false
 
@@ -1138,4 +1153,5 @@
     bootstrap();
   </script>
 </body>
+
 </html>

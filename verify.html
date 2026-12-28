@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -8,7 +9,9 @@
   <!-- Google Fonts: Zen Maru Gothic + Noto Sans TC -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Zen+Maru+Gothic:wght@500;700&display=swap"
+    rel="stylesheet" />
 
   <!-- Tailwind CSS (CDN) -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -41,7 +44,9 @@
       letter-spacing: 0.02em;
     }
 
-    h1, h2, h3 {
+    h1,
+    h2,
+    h3 {
       font-weight: 600;
       letter-spacing: 0.05em;
       color: var(--text-main);
@@ -104,6 +109,7 @@
     }
   </style>
 </head>
+
 <body class="min-h-screen pb-12">
 
   <!-- 紙張顆粒紋理 (inline SVG feTurbulence) -->
@@ -115,20 +121,25 @@
   </svg>
 
   <!-- 頂部標題列 -->
-  <header class="sticky top-0 z-30 backdrop-blur-sm" style="background-color: rgba(252, 232, 236, 0.94); border-bottom: 1.5px solid var(--border-line);">
+  <header class="sticky top-0 z-30 backdrop-blur-sm"
+    style="background-color: rgba(252, 232, 236, 0.94); border-bottom: 1.5px solid var(--border-line);">
     <div class="max-w-md mx-auto px-4 py-3 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
-        <span class="w-10 h-10 rounded-2xl flex items-center justify-center text-2xl hand-card" style="background-color: var(--accent-leaf);">📦</span>
+        <span class="w-10 h-10 rounded-2xl flex items-center justify-center text-2xl hand-card"
+          style="background-color: var(--accent-leaf);">📦</span>
         <div>
           <h1 class="text-xl leading-tight">現場理貨核銷</h1>
           <p class="text-xs font-medium" style="color: var(--border-line);">《返家的果》工作人員專用</p>
         </div>
       </div>
       <div class="flex items-center gap-2">
-        <span id="mockBadge" class="hidden px-2.5 py-1 rounded-full text-xs font-medium" style="background-color: var(--bg-peach); color: var(--accent-pink); border: 1px solid var(--accent-pink);">
+        <span id="mockBadge" class="hidden px-2.5 py-1 rounded-full text-xs font-medium"
+          style="background-color: var(--bg-peach); color: var(--accent-pink); border: 1px solid var(--accent-pink);">
           模擬模式
         </span>
-        <button id="lockBtn" type="button" class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold hand-card storybook-interactive" style="background-color: #FFFFFF; color: var(--text-main);">
+        <button id="lockBtn" type="button"
+          class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold hand-card storybook-interactive"
+          style="background-color: #FFFFFF; color: var(--text-main);">
           鎖定登出
         </button>
       </div>
@@ -142,7 +153,8 @@
     <!-- ===================================== -->
     <section id="unlockView" class="rounded-3xl p-6 hand-card storybook-grid space-y-5">
       <div class="text-center">
-        <div class="w-16 h-16 mx-auto mb-3 rounded-full flex items-center justify-center text-3xl hand-card" style="background-color: var(--accent-yellow);">🔐</div>
+        <div class="w-16 h-16 mx-auto mb-3 rounded-full flex items-center justify-center text-3xl hand-card"
+          style="background-color: var(--accent-yellow);">🔐</div>
         <h2 class="text-2xl">工作人員身分驗證</h2>
         <p class="text-base mt-1" style="color: var(--border-line);">請輸入現場理貨核銷密碼</p>
       </div>
@@ -150,23 +162,16 @@
       <div class="space-y-4">
         <div>
           <label for="pinInput" class="block text-base font-medium mb-2">核銷密碼</label>
-          <input
-            id="pinInput"
-            type="password"
-            inputmode="numeric"
-            placeholder="請輸入密碼"
-            class="w-full px-4 py-4 text-xl font-semibold tracking-widest rounded-2xl storybook-input"
-          />
+          <input id="pinInput" type="password" inputmode="numeric" placeholder="請輸入密碼"
+            class="w-full px-4 py-4 text-xl font-semibold tracking-widest rounded-2xl storybook-input" />
         </div>
 
-        <div id="unlockError" class="hidden p-3.5 rounded-2xl text-base font-semibold" style="background-color: #FFF5F5; border: 1.5px solid var(--accent-berry); color: var(--accent-berry);"></div>
+        <div id="unlockError" class="hidden p-3.5 rounded-2xl text-base font-semibold"
+          style="background-color: #FFF5F5; border: 1.5px solid var(--accent-berry); color: var(--accent-berry);"></div>
 
-        <button
-          id="unlockBtn"
-          type="button"
+        <button id="unlockBtn" type="button"
           class="w-full py-4 rounded-2xl text-white text-xl font-semibold hand-card storybook-interactive"
-          style="background-color: var(--accent-leaf);"
-        >
+          style="background-color: var(--accent-leaf);">
           解鎖進入理貨系統
         </button>
 
@@ -183,33 +188,29 @@
 
       <!-- 相機掃描區 -->
       <section class="rounded-3xl p-5 hand-card space-y-4" style="background-color: var(--bg-blush);">
-        <button
-          id="startScanBtn"
-          type="button"
+        <button id="startScanBtn" type="button"
           class="w-full py-4 px-5 rounded-2xl text-xl font-semibold hand-card storybook-interactive flex items-center justify-center gap-2"
-          style="background-color: var(--accent-yellow); color: var(--text-main);"
-        >
+          style="background-color: var(--accent-yellow); color: var(--text-main);">
           <span class="text-2xl">📷</span>
           <span>開啟相機掃描 QR Code</span>
         </button>
 
-        <button
-          id="stopScanBtn"
-          type="button"
+        <button id="stopScanBtn" type="button"
           class="hidden w-full py-3.5 px-5 rounded-2xl text-white text-lg font-semibold hand-card storybook-interactive"
-          style="background-color: var(--accent-chalk);"
-        >
+          style="background-color: var(--accent-chalk);">
           關閉相機掃描
         </button>
 
         <!-- html5-qrcode 掃描器容器 -->
-        <div id="qrReaderWrapper" class="hidden rounded-2xl overflow-hidden hand-card" style="background-color: var(--text-main);">
+        <div id="qrReaderWrapper" class="hidden rounded-2xl overflow-hidden hand-card"
+          style="background-color: var(--text-main);">
           <div id="qrReader" class="w-full"></div>
         </div>
 
         <!-- 手繪波浪分隔線 -->
         <svg class="w-full h-3" viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0,6 Q15,1 30,6 T60,6 T90,6 T120,6 T150,6 T180,6 T210,6 T240,6 T270,6 T300,6" fill="none" stroke="#8C736B" stroke-width="1.2" stroke-linecap="round" />
+          <path d="M0,6 Q15,1 30,6 T60,6 T90,6 T120,6 T150,6 T180,6 T210,6 T240,6 T270,6 T300,6" fill="none"
+            stroke="#8C736B" stroke-width="1.2" stroke-linecap="round" />
         </svg>
 
         <!-- 手動輸入訂單編號備援區 -->
@@ -218,18 +219,11 @@
             🔍 手動輸入訂單編號（備援查詢）
           </label>
           <div class="flex gap-2">
-            <input
-              id="manualOrderInput"
-              type="text"
-              placeholder="例如：ORD-20261227-001"
-              class="flex-1 min-w-0 px-3.5 py-3.5 text-base font-mono font-bold rounded-2xl storybook-input"
-            />
-            <button
-              id="manualLookupBtn"
-              type="button"
+            <input id="manualOrderInput" type="text" placeholder="例如：ORD-20261227-001"
+              class="flex-1 min-w-0 px-3.5 py-3.5 text-base font-mono font-bold rounded-2xl storybook-input" />
+            <button id="manualLookupBtn" type="button"
               class="px-5 py-3.5 rounded-2xl text-white text-lg font-semibold shrink-0 hand-card storybook-interactive"
-              style="background-color: var(--accent-leaf);"
-            >
+              style="background-color: var(--accent-leaf);">
               查詢
             </button>
           </div>
@@ -237,14 +231,16 @@
       </section>
 
       <!-- 查詢錯誤訊息 -->
-      <div id="lookupErrorBox" class="hidden p-4 rounded-2xl text-lg font-semibold text-center hand-card" style="background-color: #FFF5F5; border-color: var(--accent-berry); color: var(--accent-berry);"></div>
+      <div id="lookupErrorBox" class="hidden p-4 rounded-2xl text-lg font-semibold text-center hand-card"
+        style="background-color: #FFF5F5; border-color: var(--accent-berry); color: var(--accent-berry);"></div>
 
       <!-- ===================================== -->
       <!-- 3. 大字理貨單結果卡片（22px 白色細格紋背景） -->
       <!-- ===================================== -->
       <section id="resultCard" class="hidden rounded-3xl p-5 hand-card storybook-grid space-y-4">
         <!-- 頂部：訂單編號與付款狀態 -->
-        <div class="flex items-start justify-between gap-2 pb-3" style="border-bottom: 1.5px dashed var(--border-line);">
+        <div class="flex items-start justify-between gap-2 pb-3"
+          style="border-bottom: 1.5px dashed var(--border-line);">
           <div>
             <p class="text-xs font-medium" style="color: var(--border-line);">訂單編號</p>
             <p id="resOrderId" class="text-lg font-mono font-bold"></p>
@@ -253,11 +249,14 @@
         </div>
 
         <!-- 重複取貨紅色警示條 -->
-        <div id="alreadyPickedBanner" class="hidden p-4 rounded-2xl text-white text-lg font-semibold leading-snug hand-card" style="background-color: var(--accent-berry);">
+        <div id="alreadyPickedBanner"
+          class="hidden p-4 rounded-2xl text-white text-lg font-semibold leading-snug hand-card"
+          style="background-color: var(--accent-berry);">
         </div>
 
         <!-- 未付款紅色提醒 -->
-        <div id="unpaidWarningBanner" class="hidden p-4 rounded-2xl text-base font-semibold" style="background-color: #FFF5F5; border: 1.5px solid var(--accent-berry); color: var(--accent-berry);">
+        <div id="unpaidWarningBanner" class="hidden p-4 rounded-2xl text-base font-semibold"
+          style="background-color: #FFF5F5; border: 1.5px solid var(--accent-berry); color: var(--accent-berry);">
           ⚠️ 此訂單尚未完成對帳付款！請先向顧客確認款項後再行發放。
         </div>
 
@@ -286,28 +285,23 @@
         </div>
 
         <!-- 核銷成功提示 -->
-        <div id="pickupSuccessBanner" class="hidden p-4 rounded-2xl text-center space-y-1 hand-card text-white" style="background-color: var(--accent-chalk);">
+        <div id="pickupSuccessBanner" class="hidden p-4 rounded-2xl text-center space-y-1 hand-card text-white"
+          style="background-color: var(--accent-chalk);">
           <p class="text-2xl font-bold">✅ 取貨核銷成功！</p>
           <p id="pickupTimeText" class="text-base font-medium"></p>
         </div>
 
         <!-- 一鍵核銷按鈕（僅已付款且未取貨時顯示） -->
-        <button
-          id="confirmPickupBtn"
-          type="button"
+        <button id="confirmPickupBtn" type="button"
           class="hidden w-full py-5 px-6 rounded-2xl text-white text-2xl font-bold hand-card storybook-interactive"
-          style="background-color: var(--accent-leaf);"
-        >
+          style="background-color: var(--accent-leaf);">
           ✅ 確認已取貨
         </button>
 
         <!-- 掃描下一筆按鈕 -->
-        <button
-          id="nextScanBtn"
-          type="button"
+        <button id="nextScanBtn" type="button"
           class="hidden w-full py-4 px-6 rounded-2xl text-xl font-semibold hand-card storybook-interactive"
-          style="background-color: var(--accent-yellow); color: var(--text-main);"
-        >
+          style="background-color: var(--accent-yellow); color: var(--text-main);">
           掃描下一筆
         </button>
       </section>
@@ -319,7 +313,7 @@
     // ==========================================
     // 1. 頂部設定區（嚴禁在此寫入 STAFF_PIN 或任何 Token）
     // ==========================================
-    const SCRIPT_URL = 'https://docs.google.com/spreadsheets/d/1SVv_kfdmkS3rcz2S9gCD2QXIpdxmx46YcRQQReHKIbM/edit?usp=sharing';
+    const SCRIPT_URL = 'https://script.google.com/macros/library/d/1BU_hpG6XUECA3zsnLu3HPesy6Ac0nvrkGBYcCzcnxvfrYdl2KMKr22RH/3';
     const USE_MOCK = false; // 瀏覽器預覽時為 true，正式上線改為 false
 
     const PIN_STORAGE_KEY = 'fruit_verify_staff_pin';
@@ -476,7 +470,7 @@
             document.getElementById('manualOrderInput').value = orderId;
             lookupOrder(orderId);
           },
-          () => {}
+          () => { }
         );
       } catch (err) {
         await stopCameraIfNeeded();
@@ -491,7 +485,7 @@
         try {
           await html5QrCode.stop();
           await html5QrCode.clear();
-        } catch (e) {}
+        } catch (e) { }
       }
       isScanning = false;
       document.getElementById('qrReaderWrapper').classList.add('hidden');
@@ -730,4 +724,5 @@
     init();
   </script>
 </body>
+
 </html>
