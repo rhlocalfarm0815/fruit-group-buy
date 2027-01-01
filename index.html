@@ -738,7 +738,7 @@
         const qty = state.quantities[p.id] || 0;
         const safeId = escapeHtml(p.id);
         const card = document.createElement('div');
-        card.className = 'flex items-center gap-3 p-3 rounded-2xl hand-card storybook-interactive';
+        card.className = 'flex flex-col gap-3 p-3.5 rounded-2xl hand-card storybook-interactive';
         card.setAttribute('data-product-card', p.id);
         card.style.backgroundColor = qty > 0 ? '#FFFFFF' : 'var(--bg-blush)';
         if (qty > 0) {
@@ -755,22 +755,26 @@
               style="background-color: var(--accent-yellow); border: 1px solid var(--border-line);">🍑</div>`;
 
         card.innerHTML = `
-          ${thumbHtml}
-          <div class="flex-1 min-w-0">
-            <div class="text-lg font-semibold truncate">${escapeHtml(p.name)}</div>
-            <div class="text-sm" style="color: var(--border-line);">${escapeHtml(p.spec)}</div>
-            <div class="text-lg font-bold mt-0.5" style="color: var(--accent-pink);">$${p.price} 元</div>
+          <div class="flex items-start gap-3">
+            ${thumbHtml}
+            <div class="flex-1 min-w-0">
+              <div class="text-lg font-semibold leading-snug">${escapeHtml(p.name)}</div>
+              <div class="text-sm mt-1" style="color: var(--border-line);">${escapeHtml(p.spec)}</div>
+            </div>
           </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <button type="button" data-id="${safeId}" data-delta="-1" data-qty-minus="${safeId}"
-              class="qty-btn w-11 h-11 rounded-xl text-2xl font-bold flex items-center justify-center storybook-interactive disabled:opacity-35"
-              style="background-color: #FFFFFF; border: 1.5px solid var(--border-line); color: var(--text-main);"
-              ${qty === 0 || isLocked ? 'disabled' : ''}>−</button>
-            <span data-qty-val="${safeId}" class="w-7 text-center text-xl font-bold">${qty}</span>
-            <button type="button" data-id="${safeId}" data-delta="1"
-              class="qty-btn w-11 h-11 rounded-xl text-white text-2xl font-bold flex items-center justify-center storybook-interactive disabled:opacity-35"
-              style="background-color: var(--accent-leaf); border: 1.5px solid var(--border-line);"
-              ${isLocked ? 'disabled' : ''}>＋</button>
+          <div class="flex items-center justify-between pt-2.5" style="border-top: 1px dashed var(--border-line);">
+            <div class="text-xl font-bold" style="color: var(--accent-pink);">$${p.price} 元</div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" data-id="${safeId}" data-delta="-1" data-qty-minus="${safeId}"
+                class="qty-btn w-11 h-11 rounded-xl text-2xl font-bold flex items-center justify-center storybook-interactive disabled:opacity-35"
+                style="background-color: #FFFFFF; border: 1.5px solid var(--border-line); color: var(--text-main);"
+                ${qty === 0 || isLocked ? 'disabled' : ''}>−</button>
+              <span data-qty-val="${safeId}" class="w-7 text-center text-xl font-bold">${qty}</span>
+              <button type="button" data-id="${safeId}" data-delta="1"
+                class="qty-btn w-11 h-11 rounded-xl text-white text-2xl font-bold flex items-center justify-center storybook-interactive disabled:opacity-35"
+                style="background-color: var(--accent-leaf); border: 1.5px solid var(--border-line);"
+                ${isLocked ? 'disabled' : ''}>＋</button>
+            </div>
           </div>
         `;
         listEl.appendChild(card);
@@ -872,8 +876,19 @@
         const safeOrderId = escapeHtml(order.orderId);
         let lastFiveSection = '';
 
-        if (isPaid) {
-          // 專屬取貨 QR Code 卡片（22px 白色細格紋背景）
+        if (isPaid && isPickedUp) {
+          // 已付款且已取貨：不顯示 QR Code，改顯示柔和完成提示
+          const pickedText = order.pickupTime
+            ? `✅ 已於 ${escapeHtml(order.pickupTime)} 取貨完成`
+            : '✅ 已完成取貨';
+          lastFiveSection = `
+            <div class="px-4 py-3 rounded-2xl hand-dashed text-center text-sm font-semibold"
+              style="background-color: #FFFFFF; color: var(--accent-chalk);">
+              ${pickedText}
+            </div>
+          `;
+        } else if (isPaid && !isPickedUp) {
+          // 已付款且未取貨：顯示專屬取貨 QR Code 卡片（22px 白色細格紋背景）
           lastFiveSection = `
             <div class="p-4 rounded-2xl hand-dashed storybook-grid text-center">
               <p class="text-base font-semibold mb-2" style="color: var(--accent-chalk);">📱 專屬取貨 QR Code</p>
@@ -971,8 +986,8 @@
 
         listEl.appendChild(card);
 
-        // 已付款訂單：使用 qrcodejs 產生 QR Code（內容為訂單編號）
-        if (isPaid && typeof QRCode !== 'undefined') {
+        // 僅在「已付款且未取貨」時產生 QR Code（內容為訂單編號）
+        if (isPaid && !isPickedUp && typeof QRCode !== 'undefined') {
           const qrEl = document.getElementById(qrContainerId);
           if (qrEl) {
             new QRCode(qrEl, {
