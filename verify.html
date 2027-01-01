@@ -323,6 +323,7 @@
     let currentOrder = null;
     let html5QrCode = null;
     let isScanning = false;
+    let isProcessingScan = false;
 
     // Mock 測試訂單資料（僅 USE_MOCK === true 時使用）
     const MOCK_ORDERS = {
@@ -410,14 +411,36 @@
       showUnlockView('密碼錯誤，請重新輸入');
     }
 
-    document.getElementById('unlockBtn').addEventListener('click', () => {
+    document.getElementById('unlockBtn').addEventListener('click', async () => {
       const pinVal = document.getElementById('pinInput').value.trim();
       const errEl = document.getElementById('unlockError');
+      const unlockBtn = document.getElementById('unlockBtn');
+
+      errEl.classList.add('hidden');
       if (!pinVal) {
         errEl.textContent = '請輸入工作人員密碼';
         errEl.classList.remove('hidden');
         return;
       }
+
+      if (!USE_MOCK) {
+        unlockBtn.disabled = true;
+        unlockBtn.textContent = '驗證中...';
+        try {
+          const res = await apiVerifyPin(pinVal);
+          if (!res.success) {
+            throw new Error(res.message || '密碼錯誤，請重新輸入');
+          }
+        } catch (err) {
+          errEl.textContent = err.message || '驗證失敗，請稍後再試';
+          errEl.classList.remove('hidden');
+          return;
+        } finally {
+          unlockBtn.disabled = false;
+          unlockBtn.textContent = '解鎖進入理貨系統';
+        }
+      }
+
       currentPin = pinVal;
       sessionStorage.setItem(PIN_STORAGE_KEY, currentPin);
       showMainView();
@@ -448,6 +471,7 @@
 
       clearLookupError();
       resetResultCard();
+      isProcessingScan = false;
 
       const wrapper = document.getElementById('qrReaderWrapper');
       const startBtn = document.getElementById('startScanBtn');
@@ -465,10 +489,12 @@
           { facingMode: 'environment' },
           { fps: 10, qrbox: { width: 240, height: 240 } },
           async (decodedText) => {
+            if (isProcessingScan) return;
+            isProcessingScan = true;
             await stopCameraIfNeeded();
             const orderId = String(decodedText || '').trim();
             document.getElementById('manualOrderInput').value = orderId;
-            lookupOrder(orderId);
+            await lookupOrder(orderId);
           },
           () => { }
         );
@@ -537,6 +563,7 @@
       } finally {
         btn.disabled = false;
         btn.textContent = '查詢';
+        isProcessingScan = false;
       }
     }
 
@@ -641,6 +668,22 @@
     // ==========================================
     // 6. API 呼叫層（真實 Apps Script 與 USE_MOCK）
     // ==========================================
+    async function apiVerifyPin(pin) {
+      if (!SCRIPT_URL || SCRIPT_URL.indexOf('請貼上') !== -1) {
+        throw new Error('尚未設定 SCRIPT_URL');
+      }
+
+      const resp = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'verifyPin',
+          pin: pin
+        })
+      });
+      return await resp.json();
+    }
+
     async function apiLookupOrder(orderId, pin) {
       if (USE_MOCK) {
         await new Promise((r) => setTimeout(r, 250));
@@ -655,12 +698,15 @@
         throw new Error('尚未設定 SCRIPT_URL');
       }
 
-      const query = new URLSearchParams({
-        action: 'lookupOrder',
-        orderId: orderId,
-        pin: pin
+      const resp = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'lookupOrder',
+          orderId: orderId,
+          pin: pin
+        })
       });
-      const resp = await fetch(`${SCRIPT_URL}?${query.toString()}`);
       return await resp.json();
     }
 

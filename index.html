@@ -166,6 +166,18 @@
       </div>
     </div>
 
+    <!-- 非 LINE 登入狀態溫和提示條 -->
+    <div id="nonLineBanner" class="hidden mb-4 p-3.5 rounded-2xl hand-dashed" style="background-color: var(--bg-blush);">
+      <div class="flex items-start gap-2.5">
+        <span class="text-xl leading-none">💡</span>
+        <p class="flex-1 text-sm font-medium leading-snug" style="color: var(--text-main);">
+          目前為一般瀏覽器模式，建議從 LINE 官方帳號開啟才能收到訂單與到貨通知。
+        </p>
+        <button type="button" onclick="document.getElementById('nonLineBanner').classList.add('hidden')"
+          class="font-semibold text-base px-1 shrink-0" style="color: var(--border-line);" aria-label="關閉提示">✕</button>
+      </div>
+    </div>
+
     <!-- 載入中畫面 -->
     <section id="loadingView" class="py-16 text-center">
       <div class="inline-block w-11 h-11 rounded-full border-4 animate-spin mb-3"
@@ -359,6 +371,12 @@
     </div>
   </main>
 
+  <!-- 頁內浮動繪本風 Toast 提示 -->
+  <div id="toastBox"
+    class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-sm px-4 py-3 rounded-2xl hand-card text-center text-sm font-semibold transition-opacity duration-300 opacity-0 pointer-events-none"
+    style="background-color: #FFFFFF; color: var(--text-main);">
+  </div>
+
   <!-- 底部固定導覽列（2 個頁籤，各佔 50% 寬度） -->
   <nav id="bottomNav" class="hidden fixed bottom-0 left-0 right-0 z-40 nav-safe-bottom"
     style="background-color: var(--bg-blush); border-top: 1.5px solid var(--border-line);">
@@ -396,7 +414,8 @@
       quantities: {},
       orders: [],
       activeTab: 'shop',
-      isLiffClient: false
+      isLiffClient: false,
+      isLiffLoggedIn: false
     };
 
     // Mock 測試用資料（僅於 USE_MOCK === true 時啟用）
@@ -465,6 +484,10 @@
       // 1. 取得 LINE Profile（非 LINE 環境或模擬模式則使用瀏覽器暫存 ID）
       await initLiffProfile();
 
+      if (!USE_MOCK && !state.isLiffLoggedIn) {
+        document.getElementById('nonLineBanner').classList.remove('hidden');
+      }
+
       // 2. 讀取網址參數 ?c=社區代碼
       const urlParams = new URLSearchParams(window.location.search);
       const communityCode = (urlParams.get('c') || '').trim();
@@ -526,6 +549,7 @@
             const profile = await liff.getProfile();
             state.userId = profile.userId || '';
             state.displayName = profile.displayName || '';
+            state.isLiffLoggedIn = Boolean(state.userId);
             return;
           }
         } catch (err) {
@@ -623,6 +647,18 @@
         return { success: true, isNewBind: true, community: MOCK_DB.community };
       }
       if (action === 'createOrder') {
+        const cartItems = Array.isArray(data.cartItems) ? data.cartItems : [];
+        let totalAmount = 0;
+        const detailParts = [];
+        cartItems.forEach((item) => {
+          const p = MOCK_DB.products.find((prod) => prod.id === item.id);
+          const qty = Number(item.qty || 0);
+          if (p && qty > 0) {
+            totalAmount += p.price * qty;
+            detailParts.push(`${p.name} x ${qty}`);
+          }
+        });
+        const itemsText = detailParts.join(', ');
         const orderId = 'ORD-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + String(MOCK_DB.orders.length + 1).padStart(3, '0');
         MOCK_DB.orders.unshift({
           orderId: orderId,
@@ -630,8 +666,8 @@
           communityName: MOCK_DB.community.communityName,
           name: data.name,
           phone: data.phone,
-          items: data.items,
-          totalAmount: data.totalAmount,
+          items: itemsText,
+          totalAmount: totalAmount,
           note: data.note,
           lastFive: '',
           paymentStatus: '未付款',
@@ -641,7 +677,8 @@
         return {
           success: true,
           orderId: orderId,
-          totalAmount: data.totalAmount,
+          items: itemsText,
+          totalAmount: totalAmount,
           bankInfo: MOCK_DB.bankInfo
         };
       }
@@ -699,16 +736,23 @@
 
       state.products.forEach((p) => {
         const qty = state.quantities[p.id] || 0;
+        const safeId = escapeHtml(p.id);
         const card = document.createElement('div');
         card.className = 'flex items-center gap-3 p-3 rounded-2xl hand-card storybook-interactive';
+        card.setAttribute('data-product-card', p.id);
         card.style.backgroundColor = qty > 0 ? '#FFFFFF' : 'var(--bg-blush)';
         if (qty > 0) {
           card.style.borderColor = 'var(--accent-leaf)';
         }
 
         const thumbHtml = p.imageUrl
-          ? `<img src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.name)}" class="w-16 h-16 rounded-xl object-cover shrink-0" style="border: 1px solid var(--border-line);" />`
-          : `<div class="w-16 h-16 rounded-xl flex items-center justify-center text-2xl shrink-0" style="background-color: var(--accent-yellow); border: 1px solid var(--border-line);">🍑</div>`;
+          ? `<img src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.name)}"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+              class="w-16 h-16 rounded-xl object-cover shrink-0" style="border: 1px solid var(--border-line);" />
+             <div class="w-16 h-16 rounded-xl items-center justify-center text-2xl shrink-0"
+              style="display: none; background-color: var(--accent-yellow); border: 1px solid var(--border-line);">🍑</div>`
+          : `<div class="w-16 h-16 rounded-xl flex items-center justify-center text-2xl shrink-0"
+              style="background-color: var(--accent-yellow); border: 1px solid var(--border-line);">🍑</div>`;
 
         card.innerHTML = `
           ${thumbHtml}
@@ -718,12 +762,12 @@
             <div class="text-lg font-bold mt-0.5" style="color: var(--accent-pink);">$${p.price} 元</div>
           </div>
           <div class="flex items-center gap-2 shrink-0">
-            <button type="button" data-id="${escapeHtml(p.id)}" data-delta="-1"
+            <button type="button" data-id="${safeId}" data-delta="-1" data-qty-minus="${safeId}"
               class="qty-btn w-11 h-11 rounded-xl text-2xl font-bold flex items-center justify-center storybook-interactive disabled:opacity-35"
               style="background-color: #FFFFFF; border: 1.5px solid var(--border-line); color: var(--text-main);"
               ${qty === 0 || isLocked ? 'disabled' : ''}>−</button>
-            <span class="w-7 text-center text-xl font-bold">${qty}</span>
-            <button type="button" data-id="${escapeHtml(p.id)}" data-delta="1"
+            <span data-qty-val="${safeId}" class="w-7 text-center text-xl font-bold">${qty}</span>
+            <button type="button" data-id="${safeId}" data-delta="1"
               class="qty-btn w-11 h-11 rounded-xl text-white text-2xl font-bold flex items-center justify-center storybook-interactive disabled:opacity-35"
               style="background-color: var(--accent-leaf); border: 1.5px solid var(--border-line);"
               ${isLocked ? 'disabled' : ''}>＋</button>
@@ -731,6 +775,28 @@
         `;
         listEl.appendChild(card);
       });
+
+      updateTotalDisplay();
+    }
+
+    /**
+     * 局部更新單一商品卡片 DOM（避免重繪造成圖片閃爍）
+     */
+    function updateProductCardDom(productId) {
+      const qty = state.quantities[productId] || 0;
+      const isLocked = state.community && state.community.isExpired;
+      const escapedId = CSS.escape(productId);
+
+      const card = document.querySelector(`[data-product-card="${escapedId}"]`);
+      const qtySpan = document.querySelector(`[data-qty-val="${escapedId}"]`);
+      const minusBtn = document.querySelector(`[data-qty-minus="${escapedId}"]`);
+
+      if (qtySpan) qtySpan.textContent = qty;
+      if (minusBtn) minusBtn.disabled = qty === 0 || isLocked;
+      if (card) {
+        card.style.backgroundColor = qty > 0 ? '#FFFFFF' : 'var(--bg-blush)';
+        card.style.borderColor = qty > 0 ? 'var(--accent-leaf)' : 'var(--border-line)';
+      }
 
       updateTotalDisplay();
     }
@@ -983,7 +1049,7 @@
       }
     });
 
-    // 商品數量加減
+    // 商品數量加減（局部更新 DOM，不整區重繪）
     document.getElementById('productList').addEventListener('click', (e) => {
       const btn = e.target.closest('.qty-btn');
       if (!btn || btn.disabled) return;
@@ -991,25 +1057,24 @@
       const delta = Number(btn.getAttribute('data-delta'));
       state.quantities[id] = Math.max(0, (state.quantities[id] || 0) + delta);
       document.getElementById('orderErrorBox').classList.add('hidden');
-      renderProducts();
+      updateProductCardDom(id);
     });
 
-    // 送出訂單
+    // 送出訂單（僅傳 cartItems 陣列，由後端驗算金額與組裝明細）
     document.getElementById('submitOrderBtn').addEventListener('click', async () => {
       const errBox = document.getElementById('orderErrorBox');
       const btn = document.getElementById('submitOrderBtn');
       errBox.classList.add('hidden');
 
       const name = document.getElementById('orderName').value.trim();
-      const phone = document.getElementById('orderPhone').value.trim();
+      const rawPhone = document.getElementById('orderPhone').value;
+      const phone = rawPhone.replace(/[\s-]+/g, '');
       const note = document.getElementById('orderNote').value.trim();
-      const items = state.products
+      const cartItems = state.products
         .filter((p) => (state.quantities[p.id] || 0) > 0)
-        .map((p) => `${p.name} x ${state.quantities[p.id]}`)
-        .join(', ');
-      const totalAmount = calculateTotal();
+        .map((p) => ({ id: p.id, qty: state.quantities[p.id] }));
 
-      if (!items) {
+      if (cartItems.length === 0) {
         errBox.textContent = '請至少選購 1 項水果商品再送出訂單。';
         errBox.classList.remove('hidden');
         return;
@@ -1020,8 +1085,8 @@
         document.getElementById('orderName').focus();
         return;
       }
-      if (!phone) {
-        errBox.textContent = '請填寫聯絡電話。';
+      if (!/^\d{8,10}$/.test(phone)) {
+        errBox.textContent = '請輸入正確的聯絡電話（8 到 10 碼純數字，例如 0912345678）。';
         errBox.classList.remove('hidden');
         document.getElementById('orderPhone').focus();
         return;
@@ -1036,8 +1101,7 @@
           communityCode: state.community.communityCode,
           name: name,
           phone: phone,
-          items: items,
-          totalAmount: totalAmount,
+          cartItems: cartItems,
           note: note
         });
 
@@ -1087,7 +1151,7 @@
       document.getElementById('orderNote').value = '';
       document.getElementById('orderSuccessCard').classList.add('hidden');
       document.getElementById('orderFormContainer').classList.remove('hidden');
-      document.getElementById('submitOrderBtn').disabled = false;
+      renderCommunityHeader();
       renderProducts();
     });
     document.getElementById('closeLiffSuccessBtn').addEventListener('click', () => {
@@ -1095,6 +1159,41 @@
         liff.closeWindow();
       }
     });
+
+    // 頁內浮動繪本風 Toast 提示
+    let toastTimer = null;
+    function showToast(message, isError) {
+      const box = document.getElementById('toastBox');
+      if (!box) return;
+      if (toastTimer) {
+        clearTimeout(toastTimer);
+      }
+
+      box.textContent = message;
+      if (isError) {
+        box.style.backgroundColor = '#FFF5F5';
+        box.style.borderColor = 'var(--accent-berry)';
+        box.style.color = 'var(--accent-berry)';
+      } else {
+        box.style.backgroundColor = 'var(--bg-blush)';
+        box.style.borderColor = 'var(--accent-leaf)';
+        box.style.color = 'var(--accent-chalk)';
+      }
+
+      box.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        box.classList.remove('opacity-0');
+        box.classList.add('opacity-100');
+      });
+
+      toastTimer = setTimeout(() => {
+        box.classList.remove('opacity-100');
+        box.classList.add('opacity-0');
+        setTimeout(() => {
+          box.classList.add('hidden');
+        }, 300);
+      }, 2500);
+    }
 
     // 我的訂單：重新整理 & 修改／送出帳號後五碼
     document.getElementById('refreshOrdersBtn').addEventListener('click', loadMyOrders);
@@ -1116,7 +1215,8 @@
       const lastFive = input ? input.value.trim() : '';
 
       if (!/^\d{5}$/.test(lastFive)) {
-        alert('請輸入正確的 5 位數字帳號後五碼');
+        showToast('請輸入正確的 5 位數字帳號後五碼', true);
+        if (input) input.focus();
         return;
       }
 
@@ -1131,10 +1231,10 @@
         if (!res.success) {
           throw new Error(res.message || '更新失敗');
         }
-        alert('帳號後五碼已送出！團主對帳確認後將透過 LINE 通知您。');
+        showToast('✓ 帳號後五碼已送出！團主對帳後將透過 LINE 通知您', false);
         loadMyOrders();
       } catch (err) {
-        alert(err.message);
+        showToast(err.message || '更新失敗，請稍後再試', true);
         btn.disabled = false;
         btn.textContent = '送出';
       }
