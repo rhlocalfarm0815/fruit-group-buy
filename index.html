@@ -414,6 +414,7 @@
       quantities: {},
       orders: [],
       activeTab: 'shop',
+      initialTab: 'shop',
       isLiffClient: false,
       isLiffLoggedIn: false
     };
@@ -488,9 +489,10 @@
         document.getElementById('nonLineBanner').classList.remove('hidden');
       }
 
-      // 2. 讀取網址參數 ?c=社區代碼
+      // 2. 讀取網址參數 ?c=社區代碼 與 ?tab=orders
       const urlParams = new URLSearchParams(window.location.search);
       const communityCode = (urlParams.get('c') || '').trim();
+      state.initialTab = urlParams.get('tab') === 'orders' ? 'orders' : 'shop';
 
       // 3. 呼叫後端 action=init
       try {
@@ -580,7 +582,7 @@
 
       renderCommunityHeader();
       renderProducts();
-      switchTab('shop');
+      switchTab(state.initialTab || 'shop');
     }
 
     // ==========================================
