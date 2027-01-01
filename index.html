@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Zen+Maru+Gothic:wght@500;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=Zen+Maru+Gothic:wght@500;700&display=swap"
     rel="stylesheet" />
 
   <!-- Tailwind CSS (CDN) -->
@@ -19,7 +19,7 @@
   <!-- LINE LIFF SDK -->
   <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
   <!-- QR Code 產生套件 (qrcodejs) -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
   <style>
     :root {
@@ -475,8 +475,41 @@
     };
 
     // ==========================================
-    // 3. 初始化流程（LIFF + 後端 init）
+    // 3. 初始化流程（LIFF + localStorage 秒開快取 + 後端 init）
     // ==========================================
+    const CACHE_KEY = 'fruit_app_cache_v1';
+
+    function loadAppCache() {
+      if (USE_MOCK || !state.userId) return null;
+      try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.userId === state.userId && parsed.community) {
+          return parsed;
+        }
+      } catch (e) {
+        // 忽略隱私模式或解析錯誤
+      }
+      return null;
+    }
+
+    function saveAppCache() {
+      if (USE_MOCK || !state.userId || !state.community) return;
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify({
+          userId: state.userId,
+          community: state.community,
+          products: state.products,
+          bankInfo: state.bankInfo,
+          orders: state.orders,
+          updatedAt: Date.now()
+        }));
+      } catch (e) {
+        // 忽略隱私模式或儲存空間不足
+      }
+    }
+
     async function bootstrap() {
       if (USE_MOCK) {
         document.getElementById('mockBadge').classList.remove('hidden');
@@ -489,19 +522,48 @@
         document.getElementById('nonLineBanner').classList.remove('hidden');
       }
 
+      if (state.displayName && !document.getElementById('orderName').value.trim()) {
+        document.getElementById('orderName').value = state.displayName;
+      }
+
       // 2. 讀取網址參數 ?c=社區代碼 與 ?tab=orders
       const urlParams = new URLSearchParams(window.location.search);
       const communityCode = (urlParams.get('c') || '').trim();
       state.initialTab = urlParams.get('tab') === 'orders' ? 'orders' : 'shop';
 
-      // 3. 呼叫後端 action=init
+      // 3. Stale-While-Revalidate：若無新 ?c= 參數且有同 userId 快取，先秒開渲染主畫面
+      let renderedFromCache = false;
+      if (!communityCode) {
+        const cached = loadAppCache();
+        if (cached) {
+          state.community = cached.community;
+          state.products = cached.products || [];
+          state.bankInfo = cached.bankInfo || {};
+          state.orders = Array.isArray(cached.orders) ? cached.orders : [];
+          state.products.forEach((p) => {
+            if (state.quantities[p.id] === undefined) {
+              state.quantities[p.id] = 0;
+            }
+          });
+          document.getElementById('loadingView').classList.add('hidden');
+          const hasCachedOrders = state.initialTab === 'orders' && Array.isArray(cached.orders);
+          enterMainApp(hasCachedOrders);
+          renderedFromCache = true;
+        }
+      }
+
+      // 4. 背景（或首次）呼叫後端 action=init 取得最新資料
       try {
-        const res = await apiGet('init', {
+        const initParams = {
           userId: state.userId,
           displayName: state.displayName,
           communityCode: communityCode
-        });
+        };
+        if (state.initialTab === 'orders') {
+          initParams.includeOrders = '1';
+        }
 
+        const res = await apiGet('init', initParams);
         if (!res.success) {
           throw new Error(res.message || '初始化失敗');
         }
@@ -510,31 +572,51 @@
         state.bankInfo = res.bankInfo || {};
         state.community = res.community || null;
 
+        // 保留使用者在背景更新期間已點選的數量，僅為新商品補 0
         state.products.forEach((p) => {
-          state.quantities[p.id] = 0;
+          if (state.quantities[p.id] === undefined) {
+            state.quantities[p.id] = 0;
+          }
         });
 
-        if (state.displayName && !document.getElementById('orderName').value.trim()) {
-          document.getElementById('orderName').value = state.displayName;
+        const hasInitOrders = Array.isArray(res.orders);
+        if (hasInitOrders) {
+          state.orders = res.orders;
         }
 
+        saveAppCache();
         document.getElementById('loadingView').classList.add('hidden');
 
         if (state.community) {
-          if (res.isNewBind) {
-            showWelcomeBanner(state.community.communityName);
+          if (renderedFromCache) {
+            // 靜默更新畫面
+            renderCommunityHeader();
+            renderProducts();
+            if (state.activeTab === 'orders' && hasInitOrders) {
+              renderMyOrders();
+            }
+          } else {
+            if (res.isNewBind) {
+              showWelcomeBanner(state.community.communityName);
+            }
+            enterMainApp(hasInitOrders);
           }
-          enterMainApp();
         } else {
           // 未綁定且無網址參數：顯示單一通關碼輸入框
+          document.getElementById('mainContent').classList.add('hidden');
+          document.getElementById('bottomNav').classList.add('hidden');
           document.getElementById('passcodeView').classList.remove('hidden');
         }
       } catch (err) {
-        document.getElementById('loadingView').innerHTML = `
-          <div class="rounded-3xl p-6 hand-card font-semibold" style="background-color: #FFF5F5; border-color: var(--accent-berry); color: var(--accent-berry);">
-            載入失敗：${escapeHtml(err.message)}
-          </div>
-        `;
+        if (renderedFromCache) {
+          showToast('目前顯示為稍早資料，請稍後重新整理', true);
+        } else {
+          document.getElementById('loadingView').innerHTML = `
+            <div class="rounded-3xl p-6 hand-card font-semibold" style="background-color: #FFF5F5; border-color: var(--accent-berry); color: var(--accent-berry);">
+              載入失敗：${escapeHtml(err.message)}
+            </div>
+          `;
+        }
       }
     }
 
@@ -575,14 +657,14 @@
       banner.classList.remove('hidden');
     }
 
-    function enterMainApp() {
+    function enterMainApp(skipInitialOrdersFetch) {
       document.getElementById('passcodeView').classList.add('hidden');
       document.getElementById('mainContent').classList.remove('hidden');
       document.getElementById('bottomNav').classList.remove('hidden');
 
       renderCommunityHeader();
       renderProducts();
-      switchTab(state.initialTab || 'shop');
+      switchTab(state.initialTab || 'shop', Boolean(skipInitialOrdersFetch));
     }
 
     // ==========================================
@@ -624,7 +706,7 @@
         if (hasParam) {
           localStorage.setItem('mock_bound_code', params.communityCode);
         }
-        return {
+        const result = {
           success: true,
           isBound: isBound,
           isNewBind: hasParam && !savedCode,
@@ -632,6 +714,10 @@
           products: MOCK_DB.products,
           bankInfo: MOCK_DB.bankInfo
         };
+        if (params.includeOrders === '1') {
+          result.orders = MOCK_DB.orders.slice();
+        }
+        return result;
       }
       if (action === 'myOrders') {
         return { success: true, orders: MOCK_DB.orders.slice() };
@@ -832,6 +918,7 @@
           throw new Error(res.message || '無法取得訂單');
         }
         state.orders = res.orders || [];
+        saveAppCache();
         renderMyOrders();
       } catch (err) {
         listEl.innerHTML = `<div class="p-4 rounded-2xl hand-card font-medium" style="background-color: #FFF5F5; border-color: var(--accent-berry); color: var(--accent-berry);">${escapeHtml(err.message)}</div>`;
@@ -1008,7 +1095,7 @@
     // ==========================================
     // 7. 頁籤切換與事件監聽
     // ==========================================
-    function switchTab(tabName) {
+    function switchTab(tabName, skipOrdersFetch) {
       state.activeTab = tabName;
       document.getElementById('tabShop').classList.toggle('hidden', tabName !== 'shop');
       document.getElementById('tabOrders').classList.toggle('hidden', tabName !== 'orders');
@@ -1020,7 +1107,11 @@
       });
 
       if (tabName === 'orders') {
-        loadMyOrders();
+        if (skipOrdersFetch) {
+          renderMyOrders();
+        } else {
+          loadMyOrders();
+        }
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
